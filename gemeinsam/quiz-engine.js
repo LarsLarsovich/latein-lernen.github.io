@@ -3,11 +3,11 @@
 // ── Vokabel Quiz Engine ───────────────────────────────────────
 // Deutsch → Latein wird in Bestandteile zerlegt und einzeln geprüft:
 //   Nomen:    Wort, 2. Fall, Geschlecht      (femina, feminae f.)
-//   Verb:     Infinitiv, 1. Person Präsens, 1. Person Perfekt (amare, amo, amavi)
+//   Verb:     Infinitiv, 1. Person Präsens, 1. Person Perfekt, Passivstamm (amare, amo, amavi, amatum)
 //   Adjektiv: alle Geschlechter              (bonus/a/um)
 // Satzzeichen sind egal: "femina, ae f." = "femina ae f" = "femina; ae, f."
 const VokabelQuiz = {
-  _requireFall2: false, _requireGenus: false, _requirePerf: false,
+  _requireFall2: false, _requireGenus: false, _requirePerf: false, _requirePpp: false,
 
   _has(v) { return !!v && !['–', '-', '#'].includes(v.trim()); },
 
@@ -45,9 +45,11 @@ const VokabelQuiz = {
       fall2: this._has(r.fall2) ? r.fall2.trim() : '',
       genus: (!isVerb && this._has(r.genus)) ? r.genus.trim() : '',
       perf:  (type !== 'noun' && this._has(r.perf)) ? r.perf.trim() : '',
+      ppp:   (type !== 'noun' && this._has(r.ppp))  ? r.ppp.trim()  : '',
       fall2Label: isVerb ? '1. Person Präsens' : '2. Fall',
       genusLabel: 'Geschlecht',
-      perfLabel:  '1. Person Perfekt'
+      perfLabel:  '1. Person Perfekt',
+      pppLabel:   'Passivstamm'
     };
   },
 
@@ -58,6 +60,7 @@ const VokabelQuiz = {
     if (p.fall2) s += ', ' + p.fall2;
     if (p.genus) s += ' ' + p.genus;
     if (p.perf)  s += ', ' + p.perf;
+    if (p.ppp)   s += ', ' + p.ppp;
     return s;
   },
 
@@ -143,7 +146,7 @@ const VokabelQuiz = {
   },
 
   // Eingabe für Deutsch → Latein auswerten.
-  // require = { fall2, genus, perf }: was zusätzlich verlangt ist.
+  // require = { fall2, genus, perf, ppp }: was zusätzlich verlangt ist.
   analyse(input, r, require = {}) {
     const p = this._parts(r);
     let tok = this._tokens(input);
@@ -170,30 +173,50 @@ const VokabelQuiz = {
     });
     if (!lat) lat = { ok: false, html: '', rest: tok, dist: 99 };
 
-    // Übrige Eingabe auf 2. Fall / 1. Person Präsens und Perfekt verteilen
+    // Übrige Eingabe auf 2. Fall / 1. Person Präsens, Perfekt und Passivstamm verteilen
     const base = this._tokens(variants[0] || '').join(' ');
-    let fall2In = null, perfIn = null;
     const rest = lat.rest;
-    if (p.fall2 && p.perf) {
-      const nF = this._tokens(p.fall2).length;
-      if (rest.length > nF) {
-        fall2In = rest.slice(0, nF).join(' ');
-        perfIn  = rest.slice(nF).join(' ');
-      } else if (rest.length) {
-        // Nur ein Teil angegeben: gehört er zum Präsens oder zum Perfekt?
-        const a = rest.join(' ');
-        const isF = this._formMatches(a, p.fall2, base), isP = this._formMatches(a, p.perf, base);
-        if (isF || (!isP && this._lev(a, this._norm(p.fall2)) <= this._lev(a, this._norm(p.perf)))) fall2In = a;
-        else perfIn = a;
+    const given = { fall2: null, perf: null, ppp: null };
+    const slots = ['fall2', 'perf', 'ppp'].filter(k => p[k]).map(k => ({ key: k, full: p[k], n: this._tokens(p[k]).length }));
+    if (!slots.length) {
+      if (rest.length) {
+        lat.ok = false;                       // zu viel eingegeben
+        if (!lat.html.includes('<mark')) lat.html = `<mark class="diff-wrong">${lat.html}</mark>`;
       }
-    } else if (p.fall2) {
-      if (rest.length) fall2In = rest.join(' ');
-    } else if (p.perf) {
-      if (rest.length) perfIn = rest.join(' ');
     } else if (rest.length) {
-      lat.ok = false;                       // zu viel eingegeben
-      if (!lat.html.includes('<mark')) lat.html = `<mark class="diff-wrong">${lat.html}</mark>`;
+      // Welche Teile hat die Eingabe? Alle Zuordnungen in der richtigen Reihenfolge ausprobieren,
+      // die günstigste (wenigste Tippfehler, wenigste ausgelassene Teile) gewinnt.
+      const cost = (sl, toks) => {
+        const a = toks.join(' ');
+        return this._formMatches(a, sl.full, base) ? 0 : this._lev(a, this._tokens(sl.full).join(' ')) + 0.5;
+      };
+      const search = (ri, si) => {
+        if (ri === rest.length) return { c: 0, as: [] };
+        if (si === slots.length) return { c: Infinity, as: [] };
+        const sl = slots[si];
+        let best = search(ri, si + 1);                      // Teil ausgelassen
+        best = { c: best.c + 0.4, as: best.as };
+        for (let k = 1; k <= Math.min(sl.n, rest.length - ri); k++) {
+          const sub = search(ri + k, si + 1);
+          const c = cost(sl, rest.slice(ri, ri + k)) + sub.c;
+          if (c < best.c) best = { c, as: [[sl.key, rest.slice(ri, ri + k).join(' ')], ...sub.as] };
+        }
+        return best;
+      };
+      const res = search(0, 0);
+      if (res.c < Infinity) {
+        res.as.forEach(([k, v]) => { given[k] = v; });
+      } else {
+        // Zu viele Wörter: der Reihe nach verteilen, der letzte Teil bekommt den Rest
+        let i = 0;
+        slots.forEach((sl, n) => {
+          const take = n === slots.length - 1 ? rest.length - i : Math.min(sl.n, rest.length - i);
+          if (take > 0) given[sl.key] = rest.slice(i, i + take).join(' ');
+          i += take;
+        });
+      }
     }
+    const fall2In = given.fall2, perfIn = given.perf, pppIn = given.ppp;
 
     const item = (key, label, full, given, good, required, html) => {
       if (!full) return null;
@@ -208,7 +231,9 @@ const VokabelQuiz = {
       item('genus', p.genusLabel, p.genus, genusIn, genusIn != null && genusIn === this._norm(p.genus)[0],
            require.genus, () => `<mark class="diff-wrong">${escHtml(p.genus)}</mark>`),
       item('perf',  p.perfLabel,  p.perf,  perfIn,  perfIn != null && this._formMatches(perfIn, p.perf, base),
-           require.perf,  () => this._diffForm(perfIn, p.perf, variants[0] || ''))
+           require.perf,  () => this._diffForm(perfIn, p.perf, variants[0] || '')),
+      item('ppp',   p.pppLabel,   p.ppp,   pppIn,   pppIn != null && this._formMatches(pppIn, p.ppp, base),
+           require.ppp,   () => this._diffForm(pppIn, p.ppp, variants[0] || ''))
     ].filter(Boolean);
 
     const wrong   = items.filter(i => i.status === 'wrong');
@@ -280,6 +305,7 @@ const VokabelQuiz = {
           requireFall2: !!this._requireFall2,
           requireGenus: !!this._requireGenus,
           requirePerf:  !!this._requirePerf,
+          requirePpp:   !!this._requirePpp,
           r
         });
       }
@@ -431,7 +457,7 @@ const Quiz = {
     let deLat         = null;   // Auswertung für Deutsch → Latein
 
     if (q.answer === '_de-lat_') {
-      deLat   = VokabelQuiz.analyse(val, q.r, { fall2: q.requireFall2, genus: q.requireGenus, perf: q.requirePerf });
+      deLat   = VokabelQuiz.analyse(val, q.r, { fall2: q.requireFall2, genus: q.requireGenus, perf: q.requirePerf, ppp: q.requirePpp });
       correct = deLat.correct;
     } else if (q.mode === 'lat-de' && this._isVokabel) {
       correct       = VokabelQuiz._checkDeAnswer(val, q.r||{de: q.answer});

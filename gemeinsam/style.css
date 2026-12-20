@@ -201,7 +201,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
 .vok-mode-btn:hover:not(.active) { color: var(--text); }
 
 .vokabel-row { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem; margin-bottom: 8px; }
-.vok-row-grid { display: grid; grid-template-columns: 1.3fr 1.2fr 0.6fr 0.9fr 1.4fr 0.7fr 1.1fr auto; gap: 8px; align-items: end; }
+.vok-row-grid { display: grid; grid-template-columns: 1.3fr 1.2fr 0.6fr 0.9fr 1.4fr 0.7fr 1.1fr 1.1fr auto; gap: 8px; align-items: end; }
 .vok-cell {}
 .vok-cell-sm {}
 .vok-cell-del { display: flex; align-items: flex-end; padding-bottom: 1px; }

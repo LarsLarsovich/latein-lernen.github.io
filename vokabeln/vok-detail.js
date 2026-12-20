@@ -27,7 +27,7 @@ const VokDetail = {
       <div class="vok-detail-de">${escHtml(VokabelQuiz.formatGerman(r))}</div>
       <div class="vok-detail-meta">`;
     if (has(r.fall2)) html += chip(r.fall2);
-    if (type === 'verb') { if (has(r.perf)) html += chip(r.perf); }
+    if (type === 'verb') { if (has(r.perf)) html += chip(r.perf); if (has(r.ppp)) html += chip(r.ppp, 'vok-ppp-chip'); }
     else if (has(r.genus)) html += chip(r.genus);
     const klass = Latin.klassShort(r, type);
     if (klass) html += chip(klass);
@@ -95,6 +95,7 @@ const VokDetail = {
     document.getElementById('basic-edit-dekl').value  = r.dekl  || '–';
     document.getElementById('basic-edit-de').value    = r.de    || '';
     document.getElementById('basic-edit-perf').value  = r.perf  || '';
+    document.getElementById('basic-edit-ppp').value   = r.ppp   || '';
     document.getElementById('basic-edit-type').value  = r.type  || '';
     document.getElementById('basic-edit-degenus').value = r.deGenus || '';
     document.getElementById('basic-edit-error').classList.add('hidden');
@@ -116,6 +117,8 @@ const VokDetail = {
           genus: document.getElementById('basic-edit-genus').value,
           dekl:  document.getElementById('basic-edit-dekl').value,
           de: val('basic-edit-de'), perf: val('basic-edit-perf') };
+        const ppp = val('basic-edit-ppp');
+        if (ppp) next.ppp = ppp; else delete next.ppp;
         if (type) next.type = type; else delete next.type;
         const deGenus = document.getElementById('basic-edit-degenus').value;
         if (deGenus) next.deGenus = deGenus; else delete next.deGenus;

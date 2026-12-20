@@ -66,6 +66,7 @@ const Flashcards = {
     if (r.genus && r.genus !== '–' && r.genus !== '#') extras.push(escHtml(r.genus));
     if (r.dekl  && r.dekl  !== '–' && r.dekl  !== '#') extras.push(escHtml(r.dekl));
     if (r.perf  && r.perf  !== '–' && r.perf  !== '#') extras.push(escHtml(r.perf));
+    if (r.ppp   && r.ppp   !== '–' && r.ppp   !== '#') extras.push(escHtml(r.ppp));
     const latHtml = '<div class="fc-word">' + escHtml(r.lat || '–') + '</div>' +
       (extras.length ? '<div class="fc-meta">' + extras.join(' · ') + '</div>' : '');
 

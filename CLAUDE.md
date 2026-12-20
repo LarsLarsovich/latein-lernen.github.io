@@ -82,7 +82,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.4.3` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.4.4` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -140,7 +140,7 @@ Nicht mehr benutzt: `quizes`, `drafts` (alte Einzel-Quize), `sommerferien_*`.
 ## Vokabeln
 
 ### Vokabelzeile (ein Eintrag in `rows`)
-- `lat`, `fall2` (bei Verben: 1. Person Präsens), `genus`, `dekl`, `de`, `perf` (1. Person Perfekt)
+- `lat`, `fall2` (bei Verben: 1. Person Präsens), `genus`, `dekl`, `de`, `perf` (1. Person Perfekt), `ppp` (Passivstamm = 4. Stammform, z. B. `amatum`; nur Verben)
 - `deGenus` (optional): Geschlecht des deutschen Wortes, wenn es vom lateinischen abweicht (annus m. → das Jahr: `n.`). Bestimmt die deutschen Artikel in der Formentabelle.
 - `type` (optional): vom Admin festgelegte Wortart `noun|verb|adj|indecl`; sonst `Latin.detectType`
 - `forms` (optional): vom Admin eingetragene Formen, siehe unten
@@ -148,12 +148,12 @@ Nicht mehr benutzt: `quizes`, `drafts` (alte Einzel-Quize), `sommerferien_*`.
 - Mehrere Bedeutungen in `de` mit `%`
 
 ### Text-Import (Listen-Editor → Texteditor)
-- Eine Zeile pro Vokabel, 7 Felder: `Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch`, leere Felder `#`
-- Feld 6 und 7 sind optional (alte Zeilen mit 5 oder 6 Feldern funktionieren weiter)
+- Eine Zeile pro Vokabel, 8 Felder: `Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch-Passivstamm`, leere Felder `#`
+- Feld 6, 7 und 8 sind optional (alte Zeilen mit 5, 6 oder 7 Feldern funktionieren weiter)
 - Der AI-Prompt (`Tables.copyAiPrompt`) liefert genau dieses Format
 
 ### Listenansicht (`VokSearch` in vokabeln/vokabeln.js)
-- Spalten: Latein | 2. Fall / 1. Pers. Präsens | Genus / 1. Pers. Perfekt | Dekl. / Konj. | Übersetzung; leere Zellen „–"
+- Spalten: Latein | 2. Fall / 1. Pers. Präsens | Genus / Perfekt, Passivstamm | Dekl. / Konj. | Übersetzung; leere Zellen „–"
 - Filter: Wortart, Genus, Deklination ODER Konjugation (`d:3. Dekl.` / `k:a|e|kons|misch|i|irr`)
 - Konjugation wird nicht gespeichert, sondern bestimmt (`Latin.verbClass`)
 - Suche findet auch jede gebeugte Form

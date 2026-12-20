@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../gemeinsam/style.css?v=2.4.3" />
+  <link rel="stylesheet" href="../gemeinsam/style.css?v=2.4.4" />
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-LY0LGYY3GZ"></script>
   <script>
@@ -214,7 +214,7 @@
       </div>
       <div class="ai-prompt-format">
         <span class="ai-format-label">Format:</span>
-        <code>Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch</code>
+        <code>Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch-Passivstamm</code>
         &nbsp;·&nbsp; Leere Felder als <code>#</code> &nbsp;·&nbsp; Mehrere Übersetzungen mit <code>%</code> &nbsp;·&nbsp; Optionale Teile in <code>(Klammern)</code>
       </div>
     </div>
@@ -242,10 +242,10 @@
         <button class="outline-btn btn--sm" onclick="Tables.importTextVokabeln()">Importieren →</button>
       </div>
       <div class="vok-text-hint">
-        Jede Zeile: <code>Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch</code> &nbsp;·&nbsp; Leere Felder: <code>#</code> &nbsp;·&nbsp; Mehrere Bedeutungen: <code>%</code>
+        Jede Zeile: <code>Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch-Passivstamm</code> &nbsp;·&nbsp; Leere Felder: <code>#</code> &nbsp;·&nbsp; Mehrere Bedeutungen: <code>%</code>
       </div>
 
-      <textarea id="vok-textarea" autocorrect="off" autocapitalize="off" spellcheck="false" class="vok-textarea" placeholder="aqua-aquae-f.-1. Dekl.-Wasser%Flüssigkeit-#-n.&#10;clamare-clamo-#-#-rufen-clamavi-#&#10;nunc-#-#-#-jetzt-#-#"></textarea>
+      <textarea id="vok-textarea" autocorrect="off" autocapitalize="off" spellcheck="false" class="vok-textarea" placeholder="aqua-aquae-f.-1. Dekl.-Wasser%Flüssigkeit-#-n.-#&#10;clamare-clamo-#-#-rufen-clamavi-#-clamatum&#10;nunc-#-#-#-jetzt-#-#-#"></textarea>
     </div>
 
     <div class="create-error hidden" id="vt-error"></div>
@@ -482,6 +482,10 @@
       <input type="text" id="basic-edit-perf" class="modal-input" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="z.B. amavi, feci, vidi" />
     </div>
     <div class="field-group">
+      <label>Passivstamm <span class="label-note">(nur bei Verben, 4. Stammform)</span></label>
+      <input type="text" id="basic-edit-ppp" class="modal-input" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="z.B. amatum, factum, visum" />
+    </div>
+    <div class="field-group">
       <label>Wortart <span class="label-note">(nur ändern, wenn sie falsch erkannt wird)</span></label>
       <select id="basic-edit-type" class="modal-input">
         <option value="">Automatisch erkennen</option>
@@ -505,22 +509,22 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
 <!-- Gemeinsame Skripte, danach die Skripte dieses Themas -->
-<script src="../gemeinsam/firebase.js?v=2.4.3"></script>
-<script src="../gemeinsam/constants.js?v=2.4.3"></script>
-<script src="../gemeinsam/state.js?v=2.4.3"></script>
-<script src="../gemeinsam/utils.js?v=2.4.3"></script>
-<script src="../gemeinsam/shell.js?v=2.4.3"></script>
-<script src="../gemeinsam/report.js?v=2.4.3"></script>
-<script src="../gemeinsam/grammar.js?v=2.4.3"></script>
-<script src="../gemeinsam/vok-forms.js?v=2.4.3"></script>
-<script src="../gemeinsam/quiz-engine.js?v=2.4.3"></script>
-<script src="../gemeinsam/quiz-views.js?v=2.4.3"></script>
-<script src="../gemeinsam/tabellen.js?v=2.4.3"></script>
-<script src="../gemeinsam/print.js?v=2.4.3"></script>
-<script src="vokabeln.js?v=2.4.3"></script>
-<script src="vok-detail.js?v=2.4.3"></script>
-<script src="flashcards.js?v=2.4.3"></script>
-<script src="matching.js?v=2.4.3"></script>
+<script src="../gemeinsam/firebase.js?v=2.4.4"></script>
+<script src="../gemeinsam/constants.js?v=2.4.4"></script>
+<script src="../gemeinsam/state.js?v=2.4.4"></script>
+<script src="../gemeinsam/utils.js?v=2.4.4"></script>
+<script src="../gemeinsam/shell.js?v=2.4.4"></script>
+<script src="../gemeinsam/report.js?v=2.4.4"></script>
+<script src="../gemeinsam/grammar.js?v=2.4.4"></script>
+<script src="../gemeinsam/vok-forms.js?v=2.4.4"></script>
+<script src="../gemeinsam/quiz-engine.js?v=2.4.4"></script>
+<script src="../gemeinsam/quiz-views.js?v=2.4.4"></script>
+<script src="../gemeinsam/tabellen.js?v=2.4.4"></script>
+<script src="../gemeinsam/print.js?v=2.4.4"></script>
+<script src="vokabeln.js?v=2.4.4"></script>
+<script src="vok-detail.js?v=2.4.4"></script>
+<script src="flashcards.js?v=2.4.4"></script>
+<script src="matching.js?v=2.4.4"></script>
 <script>
 QuizViews.mount();
 App.init({

@@ -59,6 +59,10 @@ const QuizViews = {
           <input type="checkbox" id="vok-require-perf" onchange="App.updateDeLatExample()" />
           <span class="shuffle-box">1. Person Perfekt bei Verben</span>
         </label>
+        <label class="shuffle-opt shuffle-opt--mb">
+          <input type="checkbox" id="vok-require-ppp" onchange="App.updateDeLatExample()" />
+          <span class="shuffle-box">Passivstamm bei Verben</span>
+        </label>
         <div class="de-lat-example-row" id="de-lat-example"></div>
       </div>
       <div class="shuffle-option shuffle-option--gap">
@@ -144,7 +148,7 @@ Object.assign(App, {
     const deLat = dir === 'de-lat';
     document.getElementById('de-lat-options').classList.toggle('hidden', !deLat);
     if (!deLat) {
-      ['vok-require-fall2','vok-require-genus','vok-require-perf'].forEach(id => {
+      ['vok-require-fall2','vok-require-genus','vok-require-perf','vok-require-ppp'].forEach(id => {
         document.getElementById(id).checked = false;
       });
     }
@@ -162,11 +166,12 @@ Object.assign(App, {
     const f2   = document.getElementById('vok-require-fall2')?.checked;
     const gen  = document.getElementById('vok-require-genus')?.checked;
     const perf = document.getElementById('vok-require-perf')?.checked;
+    const ppp  = document.getElementById('vok-require-ppp')?.checked;
     const el   = document.getElementById('de-lat-example');
     if (!el) return;
     const noun = 'schola' + (f2 ? ', ae' : '') + (gen ? ' f.' : '');
-    const verb = 'sedere' + (f2 ? ', sedeo' : '') + (perf ? ', sedi' : '');
-    const examples = [noun, ...(f2 || perf ? [verb] : [])];
+    const verb = 'sedere' + (f2 ? ', sedeo' : '') + (perf ? ', sedi' : '') + (ppp ? ', sessum' : '');
+    const examples = [noun, ...(f2 || perf || ppp ? [verb] : [])];
     el.innerHTML = 'Eingabe z. B.: ' + examples.map(e => `<code>${e}</code>`).join(' · ')
       + (f2 ? '<br>Die Endung reicht: <code>ae</code> statt <code>scholae</code>.' : '');
   },
@@ -180,6 +185,7 @@ Object.assign(App, {
       VokabelQuiz._requireFall2 = dir === 'de-lat' && document.getElementById('vok-require-fall2').checked;
       VokabelQuiz._requireGenus = dir === 'de-lat' && document.getElementById('vok-require-genus').checked;
       VokabelQuiz._requirePerf  = dir === 'de-lat' && document.getElementById('vok-require-perf').checked;
+      VokabelQuiz._requirePpp   = dir === 'de-lat' && document.getElementById('vok-require-ppp').checked;
       const rows    = state.currentVokabelTable.rows || [];
       const questions = VokabelQuiz.build(rows, modes, shuffle);
       if (!questions.length) { alert('Keine Vokabeln für diese Auswahl vorhanden.'); return; }

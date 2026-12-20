@@ -47,7 +47,7 @@ Object.assign(Tables, {
     if (mode === 'text') {
       const rows  = this._readFormRows();
       const f = v => (v && v !== '–') ? v : '#';
-      const lines = rows.map((r,i) => `${i+1}. ${f(r.lat)}-${f(r.fall2)}-${f(r.genus)}-${f(r.dekl)}-${f(r.de)}-${f(r.perf)}-${f(r.deGenus)}`);
+      const lines = rows.map((r,i) => `${i+1}. ${f(r.lat)}-${f(r.fall2)}-${f(r.genus)}-${f(r.dekl)}-${f(r.de)}-${f(r.perf)}-${f(r.deGenus)}-${f(r.ppp)}`);
       document.getElementById('vok-textarea').value = lines.join('\n');
     } else {
       const rows   = this._parseTextRows(document.getElementById('vok-textarea').value);
@@ -69,6 +69,7 @@ Object.assign(Tables, {
       dekl:  r.querySelector('.vok-dekl').value,
       de:    r.querySelector('.vok-de').value.trim(),
       perf:  r.querySelector('.vok-perf').value.trim(),
+      ppp:   r.querySelector('.vok-ppp').value.trim(),
       deGenus: r.querySelector('.vok-degenus').value === '–' ? '' : r.querySelector('.vok-degenus').value
     })).filter(r => r.lat || r.de);
   },
@@ -87,12 +88,19 @@ Object.assign(Tables, {
       const parts = protected_.split('-'); if (parts.length < 1) return;
       const restore = s => { let r=s; Object.entries(bracketMap).forEach(([k,v])=>{r=r.split(k).join(v);}); return r; };
       const clean   = v => { if (!v) return ''; const s=restore(v).trim(); return (s&&s!=='#')?s:''; };
-      // Feld 5 = Deutsch, Feld 6 = 1. Person Perfekt (optional), Feld 7 = deutsches Geschlecht (optional).
+      // Feld 5 = Deutsch, Feld 6 = 1. Person Perfekt (optional), Feld 7 = deutsches Geschlecht (optional),
+      // Feld 8 = Passivstamm (optional, z. B. amatum).
       // Deutsch darf selbst Bindestriche enthalten, deshalb wird von hinten gezählt.
       const tail    = parts.slice(5).map(p => restore(p).trim());
       const isGenus = v => /^(m\.|f\.|n\.|#)$/.test(v);
-      let deGenus = '', perf = '', deEnd = parts.length;
-      if (tail.length >= 2 && isGenus(tail[tail.length-1])) {
+      let deGenus = '', perf = '', ppp = '', deEnd = parts.length;
+      if (tail.length >= 3 && isGenus(tail[tail.length-2]) && !/^(m\.|f\.|n\.)$/.test(tail[tail.length-1])) {
+        // neues Format mit 8 Feldern: …-Perfekt-GenusDeutsch-Passivstamm
+        ppp     = tail[tail.length-1] === '#' ? '' : tail[tail.length-1];
+        deGenus = tail[tail.length-2] === '#' ? '' : tail[tail.length-2];
+        perf    = tail[tail.length-3];
+        deEnd   = parts.length - 3;
+      } else if (tail.length >= 2 && isGenus(tail[tail.length-1])) {
         deGenus = tail[tail.length-1] === '#' ? '' : tail[tail.length-1];
         perf    = tail[tail.length-2];
         deEnd   = parts.length - 2;
@@ -104,7 +112,7 @@ Object.assign(Tables, {
       const deRaw   = parts.slice(4, deEnd).map(restore).join('-').trim();
       const deNorm  = deRaw==='#' ? '' : deRaw.replace(/\s*\/\s*/g,'%').replace(/\s*,\s*/g,'%');
       const de      = deNorm ? expandBrackets(deNorm) : '';
-      rows.push({ lat:clean(parts[0]), fall2:clean(parts[1]), genus:clean(parts[2])||'–', dekl:clean(parts[3])||'–', de, perf, deGenus });
+      rows.push({ lat:clean(parts[0]), fall2:clean(parts[1]), genus:clean(parts[2])||'–', dekl:clean(parts[3])||'–', de, perf, deGenus, ppp });
     });
     return rows.filter(r => r.lat);
   },
@@ -128,6 +136,8 @@ Object.assign(Tables, {
           <select class="modal-input vok-degenus">${GENUS_OPTS.map(o=>`<option${(data.deGenus||'–')===o?' selected':''}>${o}</option>`).join('')}</select></div>
         <div class="vok-cell"><label class="vok-label" title="Nur bei Verben: 1. Person Perfekt">Perfekt</label>
           <input type="text" class="modal-input vok-perf" placeholder="z.B. amavi" autocorrect="off" autocapitalize="off" spellcheck="false" value="${escHtml(data.perf||'')}"/></div>
+        <div class="vok-cell"><label class="vok-label" title="Nur bei Verben: 4. Stammform / Passivstamm (z. B. amatum)">Passivstamm</label>
+          <input type="text" class="modal-input vok-ppp" placeholder="z.B. amatum" autocorrect="off" autocapitalize="off" spellcheck="false" value="${escHtml(data.ppp||'')}"/></div>
         <div class="vok-cell vok-cell-del"><label class="vok-label">&nbsp;</label>
           <button class="row-del-btn" onclick="this.closest('.vokabel-row').remove()" title="Löschen">✕</button></div>
       </div>`;
@@ -135,9 +145,9 @@ Object.assign(Tables, {
   },
 
   copyAiPrompt(btn) {
-    const prompt = `You are a Latin vocabulary extractor for a German-speaking school. Extract the vocabulary in EXACTLY this format — one entry per line, 7 fields separated by "-":
+    const prompt = `You are a Latin vocabulary extractor for a German-speaking school. Extract the vocabulary in EXACTLY this format — one entry per line, 8 fields separated by "-":
 
-Latin-SecondField-Gender-Declension-German-Perfect-GermanGender
+Latin-SecondField-Gender-Declension-German-Perfect-GermanGender-PassiveStem
 
 Fields:
 (1) Latin: nominative singular / infinitive / adjective with all genders (bonus/a/um, pulcher/ra/rum, nobilis/e)
@@ -147,17 +157,19 @@ Fields:
 (5) German meaning. Several meanings are separated by % (never by / or comma). Verbs as infinitive. Notes like (+Akk.) in brackets.
 (6) Verbs: 1st person singular perfect (clamavi, gavisus sum) — otherwise #
 (7) Nouns: grammatical gender of the FIRST German meaning: m. / f. / n. (annus = "Jahr" → n., because "das Jahr") — otherwise #
+(8) Verbs: passive stem = 4th principal part, written out as in the vocabulary list (amatum, vocatum, visum; deponents: the perfect participle, e.g. gavisus). Often printed as the last form of the verb entry (amo, amare, amavi, amatum). If the list gives no such form, or for any non-verb — #
 
 Rules: Use # for every field that does not apply. No spaces around -. No headers, no numbering, no explanations.
 
 Examples:
-aqua-aquae-f.-1. Dekl.-Wasser%Flüssigkeit-#-n.
-annus-anni-m.-2. Dekl.-Jahr-#-n.
-rex-regis-m.-3. Dekl.-König-#-m.
-bonus/a/um-#-#-#-gut-#-#
-clamare-clamo-#-#-rufen%schreien-clamavi-#
-esse-sum-#-#-sein-fui-#
-nunc-#-#-#-jetzt%nun-#-#
+aqua-aquae-f.-1. Dekl.-Wasser%Flüssigkeit-#-n.-#
+annus-anni-m.-2. Dekl.-Jahr-#-n.-#
+rex-regis-m.-3. Dekl.-König-#-m.-#
+bonus/a/um-#-#-#-gut-#-#-#
+clamare-clamo-#-#-rufen%schreien-clamavi-#-clamatum
+videre-video-#-#-sehen-vidi-#-visum
+esse-sum-#-#-sein-fui-#-#
+nunc-#-#-#-jetzt%nun-#-#-#
 
 Now extract all vocabulary from the provided content.`;
     navigator.clipboard.writeText(prompt).then(()=>{
@@ -169,7 +181,7 @@ Now extract all vocabulary from the provided content.`;
   importTextVokabeln() {
     const raw  = document.getElementById('vok-textarea').value;
     const rows = this._parseTextRows(raw);
-    if (!rows.length) { alert('Keine gültigen Zeilen gefunden.\nFormat: Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch\nLeere Felder als # angeben.'); return; }
+    if (!rows.length) { alert('Keine gültigen Zeilen gefunden.\nFormat: Latein-2.Fall-Genus-Deklination-Deutsch-Perfekt-GenusDeutsch-Passivstamm\nLeere Felder als # angeben.'); return; }
     document.getElementById('vokabel-rows').innerHTML = '';
     rows.forEach(r => this.addVokabelRow(r));
     this.switchVokMode('form');
@@ -258,7 +270,7 @@ const VokSearch = {
   _allForms(r, legacy) {
     const forms = new Set();
     const add   = s => { if (Latin._has(s)) forms.add(String(s).toLowerCase()); };
-    add(r.lat); add(r.fall2); add(r.perf); add(r.de);
+    add(r.lat); add(r.fall2); add(r.perf); add(r.ppp); add(r.de);
     (r.lat || '').split(/[%/]/).forEach(x => add(x.trim()));
     (r.de  || '').split('%').forEach(x => add(x.trim()));
     VokForms.allValues(r, legacy).forEach(add);
@@ -303,7 +315,7 @@ const VokSearch = {
     let html = '<div class="dekl-table-wrap"><table class="dekl-table vok-table"><thead><tr>'
       + '<th>Latein</th>'
       + '<th>2. Fall<span class="th-alt">1. Pers. Präsens</span></th>'
-      + '<th>Genus<span class="th-alt">1. Pers. Perfekt</span></th>'
+      + '<th>Genus<span class="th-alt">Perfekt · Passivstamm</span></th>'
       + '<th>Dekl.<span class="th-alt">Konj.</span></th>'
       + '<th>Übersetzung</th>';
     if (showSource) html += '<th>Liste</th>';
@@ -312,7 +324,7 @@ const VokSearch = {
       const type    = Latin.detectType(r);
       const clickId = tid||tableId;
       const lat     = (r.lat||'').split('%').map(s=>s.trim()).filter(Boolean).join(', ');
-      const third   = type === 'verb' ? r.perf : r.genus;
+      const third   = type === 'verb' ? [r.perf, r.ppp].filter(x => Latin._has(x)).join(', ') : r.genus;
       html += `<tr class="vok-row-clickable" onclick="VokDetail.open(${idx},'${clickId}')">`
         + `<td><strong>${cell(lat)}</strong></td><td>${cell(r.fall2)}</td><td>${cell(third)}</td>`
         + `<td>${cell(Latin.klassShort(r, type))}</td><td>${escHtml(VokabelQuiz.formatGerman(r)).replace(/^\?$/, '–')}</td>`;
