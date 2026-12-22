@@ -152,6 +152,11 @@ Object.assign(App, {
         document.getElementById(id).checked = false;
       });
     }
+    // Passivstämme-Quiz: Passivstamm ist bei Deutsch → Latein von Anfang an angehakt (abwählbar)
+    if (deLat && state._quizOrigin === 'passiv' && !state._passivPrechecked) {
+      document.getElementById('vok-require-ppp').checked = true;
+      state._passivPrechecked = true;
+    }
     this._setSetupReady(!!dir);
     this.updateDeLatExample();
   },

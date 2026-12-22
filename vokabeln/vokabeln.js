@@ -362,6 +362,60 @@ const VokSearch = {
     document.getElementById('alle-vok-results').innerHTML   = this._renderRows(matched, null, true);
   },
 
+
+  // ── Passivstämme: alle Verben aus Lectio 1–20 ───────────────
+  _passivSort: 'lekt',
+  PASSIV_MAX: 20,
+
+  _passivRows() {
+    const out = [];
+    state.vokabel.forEach(t => {
+      const m = (t.name || '').match(/^\s*lect(?:io|ion)\s*(\d+)/i);
+      const n = m ? parseInt(m[1], 10) : 0;
+      if (!n || n > this.PASSIV_MAX) return;
+      (t.rows || []).forEach((r, idx) => {
+        if (Latin.detectType(r) === 'verb') out.push({ r, idx, tid: t.id, tname: t.name, n, i: idx });
+      });
+    });
+    return out;
+  },
+
+  openPassiv() {
+    this._passivSort = 'lekt';
+    document.getElementById('passiv-search-input').value = '';
+    this._updatePassivBtns(); this.renderPassiv();
+    App.showPage('passivstaemme', 'Passivstämme');
+  },
+
+  setPassivSort(mode) { this._passivSort = mode; this._updatePassivBtns(); this.renderPassiv(); },
+
+  _updatePassivBtns() {
+    document.getElementById('passiv-sort-lekt')?.classList.toggle('active', this._passivSort === 'lekt');
+    document.getElementById('passiv-sort-lat')?.classList.toggle('active',  this._passivSort === 'lat');
+  },
+
+  renderPassiv() {
+    const q = (document.getElementById('passiv-search-input').value || '').toLowerCase().trim();
+    let rows = this._passivRows();
+    if (q) rows = rows.filter(({ r }) => [r.lat, r.fall2, r.perf, r.ppp, r.de].some(x => Latin._has(x) && String(x).toLowerCase().includes(q)));
+    if (this._passivSort === 'lat') rows.sort((a, b) => (a.r.lat || '').localeCompare(b.r.lat || '', 'de', { sensitivity: 'base' }));
+    else rows.sort((a, b) => a.n - b.n || a.i - b.i);
+    document.getElementById('passiv-count-badge').textContent = rows.length + ' Verben';
+    const box = document.getElementById('passiv-results');
+    if (!rows.length) { box.innerHTML = '<div class="empty-hint">Keine Verben gefunden.</div>'; return; }
+    const cell = v => Latin._has(v) ? escHtml(String(v).trim()) : '–';
+    let html = '<div class="dekl-table-wrap"><table class="dekl-table vok-table"><thead><tr>'
+      + '<th>Infinitiv</th><th>1. Pers. Präsens</th><th>Perfekt</th><th>Passivstamm</th><th>Übersetzung</th><th>Liste</th><th></th></tr></thead><tbody>';
+    rows.forEach(({ r, idx, tid, tname }) => {
+      const lat = (r.lat || '').split('%').map(s => s.trim()).filter(Boolean).join(', ');
+      html += `<tr class="vok-row-clickable" onclick="VokDetail.open(${idx},'${tid}')">`
+        + `<td><strong>${cell(lat)}</strong></td><td>${cell(r.fall2)}</td><td>${cell(r.perf)}</td>`
+        + `<td><strong>${cell(r.ppp)}</strong></td><td>${escHtml(VokabelQuiz.formatGerman(r)).replace(/^\?$/, '–')}</td>`
+        + `<td class="vok-source-cell">${escHtml(tname || '')}</td><td class="vok-row-arrow">›</td></tr>`;
+    });
+    box.innerHTML = html + '</tbody></table></div>';
+  },
+
   initTableSearch(tableId, rows) { this._currentTableId=tableId; this._currentTableRows=rows; },
 
   // Suche in der geöffneten Liste
@@ -429,6 +483,15 @@ Object.assign(App, {
     this.showPage('quiz-mode', 'Alle Vokabeln');
   },
 
+  // Quiz zu den Passivstämmen: nur Verben, die einen Passivstamm haben
+  openPassivQuiz() {
+    const rows = VokSearch._passivRows().map(x => x.r).filter(r => Latin._has(r.ppp));
+    if (!rows.length) { alert('Keine Verben mit Passivstamm gefunden.'); return; }
+    state._pendingQuizConfig = { rows, name: 'Passivstämme', origin: 'passiv' };
+    document.getElementById('quiz-mode-title').textContent = 'Passivstämme';
+    this.showPage('quiz-mode', 'Passivstämme');
+  },
+
   openCustomQuiz() {
     const list   = document.getElementById('custom-quiz-list');
     if (!list) return;
@@ -488,6 +551,7 @@ Object.assign(App, {
       // Eingeben: immer über Setup-Seite (Richtung, Mischen, Prüfung wählen)
       state.quizType = 'vokabel';
       state._quizOrigin = cfg.origin;
+      state._passivPrechecked = false;
       if (cfg.origin === 'custom') state._customQuizIds = cfg.customIds;
       if (cfg.origin === 'table') {
         const t = state.vokabel.find(x => x.id === cfg.tableId);
@@ -523,6 +587,7 @@ Object.assign(App, {
         if (cb) cb.checked = true;
       });
     }
+    else if (origin === 'passiv') { this.goHome(); this.openPassivQuiz(); }
     else if (origin === 'table' && state.lastQuizId) this.openVokabelQuizSetup(state.lastQuizId);
     else this.goHome();
   }

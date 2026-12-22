@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../gemeinsam/style.css?v=2.4.4" />
+  <link rel="stylesheet" href="../gemeinsam/style.css?v=2.4.6" />
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-LY0LGYY3GZ"></script>
   <script>
@@ -45,6 +45,13 @@
       <div>
         <div class="quiz-card-name">Eigenes Quiz</div>
         <div class="quiz-card-desc">Such dir genau die Listen aus, die du für die nächste Schularbeit brauchst.</div>
+      </div>
+    </div>
+    <div class="quiz-card feature-card feature-card--quiet" onclick="VokSearch.openPassiv()">
+      <div class="feature-icon">⟲</div>
+      <div>
+        <div class="quiz-card-name">Passivstämme</div>
+        <div class="quiz-card-desc">Alle Verben aus Lectio 1–20 mit Perfekt und Passivstamm auf einen Blick.</div>
       </div>
     </div>
   </div>
@@ -172,6 +179,26 @@
   <div class="print-btn-row">
     <button class="print-btn" onclick="Print.alleVokabeln()" title="Als PDF exportieren / Drucken">⎙ Drucken</button>
   </div>
+</main>
+
+<!-- ══ PASSIVSTÄMME ══ -->
+<main id="page-passivstaemme" class="page">
+  <div class="back-row">
+    <button class="back-btn" onclick="App.goBack()">← Zurück</button>
+    <div class="editor-page-title">Passivstämme</div>
+    <div class="vok-count-badge" id="passiv-count-badge"></div>
+    <button class="start-btn btn--sm-pad" onclick="App.openPassivQuiz()">Quiz starten →</button>
+  </div>
+  <div class="vok-search-bar">
+    <input type="text" id="passiv-search-input" class="vok-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Suchen… (Verb, Passivstamm oder Deutsch)" oninput="VokSearch.renderPassiv()" />
+    <div class="vok-filters">
+      <div class="sort-toggle">
+        <button class="sort-btn active" id="passiv-sort-lekt" onclick="VokSearch.setPassivSort('lekt')">Nach Lectio</button>
+        <button class="sort-btn" id="passiv-sort-lat" onclick="VokSearch.setPassivSort('lat')">A–Z Latein</button>
+      </div>
+    </div>
+  </div>
+  <div id="passiv-results"></div>
 </main>
 
 <!-- ══ EINE VOKABEL ══ -->
@@ -509,22 +536,22 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
 <!-- Gemeinsame Skripte, danach die Skripte dieses Themas -->
-<script src="../gemeinsam/firebase.js?v=2.4.4"></script>
-<script src="../gemeinsam/constants.js?v=2.4.4"></script>
-<script src="../gemeinsam/state.js?v=2.4.4"></script>
-<script src="../gemeinsam/utils.js?v=2.4.4"></script>
-<script src="../gemeinsam/shell.js?v=2.4.4"></script>
-<script src="../gemeinsam/report.js?v=2.4.4"></script>
-<script src="../gemeinsam/grammar.js?v=2.4.4"></script>
-<script src="../gemeinsam/vok-forms.js?v=2.4.4"></script>
-<script src="../gemeinsam/quiz-engine.js?v=2.4.4"></script>
-<script src="../gemeinsam/quiz-views.js?v=2.4.4"></script>
-<script src="../gemeinsam/tabellen.js?v=2.4.4"></script>
-<script src="../gemeinsam/print.js?v=2.4.4"></script>
-<script src="vokabeln.js?v=2.4.4"></script>
-<script src="vok-detail.js?v=2.4.4"></script>
-<script src="flashcards.js?v=2.4.4"></script>
-<script src="matching.js?v=2.4.4"></script>
+<script src="../gemeinsam/firebase.js?v=2.4.6"></script>
+<script src="../gemeinsam/constants.js?v=2.4.6"></script>
+<script src="../gemeinsam/state.js?v=2.4.6"></script>
+<script src="../gemeinsam/utils.js?v=2.4.6"></script>
+<script src="../gemeinsam/shell.js?v=2.4.6"></script>
+<script src="../gemeinsam/report.js?v=2.4.6"></script>
+<script src="../gemeinsam/grammar.js?v=2.4.6"></script>
+<script src="../gemeinsam/vok-forms.js?v=2.4.6"></script>
+<script src="../gemeinsam/quiz-engine.js?v=2.4.6"></script>
+<script src="../gemeinsam/quiz-views.js?v=2.4.6"></script>
+<script src="../gemeinsam/tabellen.js?v=2.4.6"></script>
+<script src="../gemeinsam/print.js?v=2.4.6"></script>
+<script src="vokabeln.js?v=2.4.6"></script>
+<script src="vok-detail.js?v=2.4.6"></script>
+<script src="flashcards.js?v=2.4.6"></script>
+<script src="matching.js?v=2.4.6"></script>
 <script>
 QuizViews.mount();
 App.init({
