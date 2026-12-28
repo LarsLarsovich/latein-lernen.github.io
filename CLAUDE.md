@@ -84,7 +84,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.5.7` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.5.8` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -213,6 +213,9 @@ Nicht mehr benutzt: `quizes`, `drafts` (alte Einzel-Quize), `sommerferien_*`.
 - Alles, was aus der Datenbank in HTML landet, durch `escHtml()` schicken
 - Mäanderband am Seitenrand (ab 1100 px, `body::before/::after`): bewegt sich beim Scrollen leicht mit (`App._initOrnament` setzt `--sy`/`--sp`), absichtlich unauffällig; dort ist die Scroll-Leiste des Browsers ausgeblendet
 - Design nicht ändern: dunkel, Akzent Orange (`--accent`), Schriften Cinzel + Outfit
+
+## Hinweis „Neu" (shell.js)
+- `App._initNews()` zeigt einmal pro Browser ein Fenster mit Neuerungen (`.news-overlay`); gemerkt in `localStorage` unter `App.NEWS_KEY`. Neuer Hinweis: Schlüssel ändern und Text in `_initNews` anpassen. Angemeldete sehen ihn nicht; „Jetzt anmelden" öffnet `Konto.open()`.
 
 ## Google Analytics
 - Measurement ID `G-LY0LGYY3GZ`, im `<head>` jeder `index.html`

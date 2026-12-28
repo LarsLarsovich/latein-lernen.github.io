@@ -75,12 +75,56 @@ const App = {
   //   onAdd():     was der Plus-Knopf für Admins auf dieser Seite macht (weglassen = kein Plus)
   //   adminOnly:   true = Seite nur für Admins (Meldungen)
   // }
+  // ── Hinweis „Neu" (erscheint einmal pro Browser) ─────────
+  // Neuen Hinweis zeigen: NEWS_KEY ändern, dann sehen ihn alle wieder einmal.
+  NEWS_KEY: 'news_seen_konto',
+
+  _initNews() {
+    if (this.config.adminOnly) return;
+    try { if (localStorage.getItem(this.NEWS_KEY)) return; } catch (e) { return; }
+    setTimeout(() => {
+      if (document.getElementById('news-overlay')) return;
+      // Wer schon angemeldet ist, kennt die Neuerung bereits
+      if (window.Konto?.user) { this._closeNews(true); return; }
+      const el = document.createElement('div');
+      el.className = 'news-overlay';
+      el.id = 'news-overlay';
+      el.innerHTML = `
+        <div class="news-modal" role="dialog" aria-modal="true" aria-labelledby="news-title">
+          <button class="news-close" onclick="App._closeNews()" aria-label="Schließen">✕</button>
+          <span class="news-tag">Neu</span>
+          <div class="news-title" id="news-title">Konten und Rangliste</div>
+          <ul class="news-list">
+            <li class="news-item"><span class="news-icon">☁</span><div>
+              <div class="news-item-title">Dein Fortschritt auf allen Geräten</div>
+              <div class="news-item-desc">Melde dich mit E-Mail oder Google an. Deine Quiz-Ergebnisse werden gespeichert und sind auf Handy, Tablet und Computer da.</div></div></li>
+            <li class="news-item"><span class="news-icon">★</span><div>
+              <div class="news-item-title">Rangliste</div>
+              <div class="news-item-desc">Für richtige Antworten gibt es Punkte. Vergleiche dich mit anderen. Du findest die Rangliste über dein Profil oben.</div></div></li>
+            <li class="news-item"><span class="news-icon">✓</span><div>
+              <div class="news-item-title">Alles bleibt freiwillig</div>
+              <div class="news-item-desc">Ohne Konto kannst du die Seite wie bisher nutzen.</div></div></li>
+          </ul>
+          <button class="news-btn" onclick="App._closeNews(); window.Konto?.open()">Jetzt anmelden</button>
+          <button class="news-later" onclick="App._closeNews()">Später</button>
+        </div>`;
+      el.addEventListener('click', e => { if (e.target === el) this._closeNews(); });
+      document.body.appendChild(el);
+    }, 1200);
+  },
+
+  _closeNews(silent) {
+    try { localStorage.setItem(this.NEWS_KEY, '1'); } catch (e) {}
+    document.getElementById('news-overlay')?.remove();
+  },
+
   init(config) {
     this.config = config || {};
     this._buildFrame();
     window.Konto?.init();            // Anmelden-Knopf für Lernende (gemeinsam/konto.js)
     this._bindKeys();
     this._initOrnament();
+    this._initNews();
 
     const loader = document.getElementById('loading-screen');
     const hide   = () => { loader.style.display = 'none'; };
@@ -265,6 +309,7 @@ const App = {
 
   _bindKeys() {
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('news-overlay')) { this._closeNews(); return; }
       if (e.key !== 'Enter') return;
       if (!document.getElementById('login-overlay').classList.contains('hidden')) this.login();
     });
