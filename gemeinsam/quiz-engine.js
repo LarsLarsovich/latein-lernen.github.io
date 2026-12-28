@@ -346,6 +346,7 @@ const Quiz = {
     this.answered       = false;
     this._isVokabel     = isVokabel;
     this._pruefung      = pruefung;
+    this._runAwarded    = 0;            // für wie viele Vokabeln es in diesem Durchgang Punkte gab
     this._firstCorrect  = {};           // qKey → attempt number (0=first try)
     this._attempt       = {};           // qKey → how many times answered wrong so far
     // For result chart: track attempt counts
@@ -479,6 +480,11 @@ const Quiz = {
       // Track which attempt this was correct on (0 = first try)
       const attempts = this._attempt[qKey] || 0;
       if (this._firstCorrect[qKey] === undefined) {
+        // Punkte für die Rangliste: nur Vokabel-Quiz „Eingeben", einmal pro Vokabel und Durchgang
+        if (this._isVokabel && window.Konto) {
+          const gain = Konto.award(q.mode === 'de-lat' ? 'de-lat' : 'lat-de', q.r ? q.r.lat : q.main);
+          if (gain) { this._runAwarded++; fb.insertAdjacentHTML('beforeend', ` <span class="konto-plus">+${gain}</span>`); }
+        }
         this._firstCorrect[qKey] = attempts;
         this._attemptCounts[attempts] = (this._attemptCounts[attempts]||0) + 1;
       }
@@ -559,12 +565,15 @@ const Quiz = {
 
     const firstTry = roundCounts[0] || 0;
     const pct      = Math.round(firstTry / total * 100);
+    const bonusEl  = document.getElementById('result-bonus');
+    if (bonusEl) { bonusEl.textContent = ''; bonusEl.className = 'konto-bonus hidden'; }
 
-    // Ergebnis im Browser speichern für Mini-Chart auf der Startseite
+    // Ergebnis für das Mini-Diagramm speichern: angemeldet nur in der Cloud, sonst im Browser
     if (state.quizType === 'vokabel' && state._quizOrigin === 'table' && state.lastQuizId) {
       try {
-        localStorage.setItem('quiz_result_' + state.lastQuizId,
-          JSON.stringify({ roundCounts, neverCorrect, total, ts: Date.now() }));
+        const result = { roundCounts, neverCorrect, total, ts: Date.now() };
+        if (window.Konto) Konto.saveResult(state.lastQuizId, result);
+        else localStorage.setItem('quiz_result_' + state.lastQuizId, JSON.stringify(result));
       } catch(e) {}
     }
 
@@ -590,6 +599,30 @@ const Quiz = {
     document.getElementById('result-icon').textContent = icon;
     document.getElementById('result-msg').textContent  = msg;
     App.showPage('result');
+    this._claimBonus(firstTry === total, total);
+  },
+
+  // Bonuspunkte: nur bei einer einzelnen Vokabelliste (nicht bei „Alle Vokabeln", eigenen Listen und Passivstämmen),
+  // nur wenn alles beim 1. Versuch richtig war und es für diesen Durchgang überhaupt Punkte gab
+  // (also die Liste heute in dieser Richtung noch zählt). Die Obergrenze (3× pro Liste und Richtung) prüft der Server.
+  async _claimBonus(perfect, total) {
+    const K = window.Konto, el = document.getElementById('result-bonus');
+    if (!K || !el || !this._isVokabel || state._quizOrigin !== 'table' || !state.lastQuizId) return;
+    if (!perfect || !total || !this._runAwarded) return;
+    const modes = new Set(this._allQuestions.map(q => q.mode));
+    if (modes.size !== 1) return;
+    const mode = [...modes][0];
+    if (!K.BONUS[mode]) return;
+    const keys = new Set(this._allQuestions.map(q => String(q.r ? q.r.lat : q.main || '').toLowerCase().slice(0, 60)));
+    const res = await K.bonus(state.lastQuizId, mode, keys.size);
+    if (!res) return;
+    if (res.gained > 0) {
+      el.textContent = `+${res.gained} Bonuspunkte – alles beim 1. Versuch richtig!`;
+      el.className = 'konto-bonus';
+    } else if (res.reason === 'limit') {
+      el.textContent = `Diese Liste bringt in dieser Richtung heute keinen Bonus mehr (höchstens ${K.BONUS_CAP}× am Tag).`;
+      el.className = 'konto-bonus konto-bonus--off';
+    }
   },
 
   _drawChart(roundCounts, neverCorrect, total) {

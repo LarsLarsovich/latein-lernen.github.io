@@ -113,6 +113,7 @@ const QuizViews = {
     <div class="result-score" id="result-score"></div>
     <div class="result-label" id="result-label">richtig beantwortet</div>
     <div class="result-msg" id="result-msg"></div>
+    <div class="konto-bonus hidden" id="result-bonus"></div>
     <div class="result-chart-wrap" id="result-chart-wrap">
       <canvas id="result-chart" width="200" height="200"></canvas>
       <div class="result-chart-legend" id="result-chart-legend"></div>

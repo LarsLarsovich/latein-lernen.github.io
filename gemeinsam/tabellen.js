@@ -72,10 +72,11 @@ const Tables = {
     const card     = document.createElement('div');
     card.className = 'quiz-card' + (state.adminLoggedIn ? ' admin-mode' : '');
 
-    // Mini-Diagramm vom letzten Quiz (nur Vokabellisten, im Browser gespeichert)
+    // Mini-Diagramm vom letzten Quiz (nur Vokabellisten; angemeldet aus der Cloud, sonst aus dem Browser)
     let saved = null;
     if (type === 'vokabel') {
-      try { const raw = localStorage.getItem('quiz_result_' + t.id); if (raw) saved = JSON.parse(raw); } catch (e) {}
+      if (window.Konto) saved = Konto.getResult(t.id);     // angemeldet: Cloud, abgemeldet: Browser
+      else { try { const raw = localStorage.getItem('quiz_result_' + t.id); if (raw) saved = JSON.parse(raw); } catch (e) {} }
     }
 
     card.className += ' list-card';

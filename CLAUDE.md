@@ -30,6 +30,7 @@ gemeinsam/                 von mehreren Seiten benutzt
   utils.js                 escHtml, parseAnswers, isCorrect, diffHighlight
   shell.js                 App: Rahmen, Navigation, Admin-Login, Daten laden
   report.js                Report: „Fehler melden" (mit Kategorie)
+  konto.js                 Konto: Anmeldung für Lernende (E-Mail, Google), Spitzname, Punkte, Sicherung des Fortschritts
   grammar.js               German + Latin: Formen per Regel bilden
   vok-forms.js             VokForms: Formentabellen (Vokabel-Detail, Formen-Editor, Suche, unregelm. Verben)
   quiz-engine.js           Quiz + VokabelQuiz (Abfrage-Logik)
@@ -45,6 +46,7 @@ konjugationen/   index.html, konjugationen.js   (feste Tafeln)
 unregelmaessige/ index.html, unregelmaessige.js (Irregular: jede Form von Hand)
 kulturkunde/     index.html, goetter.js         (Goetter: Übersicht, Detail, Editor, Stammbaum)
 meldungen/       index.html, meldungen.js       (nur Admins: Meldungen nach Kategorie)
+rangliste/       index.html, rangliste.js       (öffentliche Rangliste, Top 100 live; keine Karte auf der Startseite, erreichbar nur über Konto-Fenster → „Rangliste anzeigen“)
 
 firestore.rules            Firestore-Regeln (in der Konsole einfügen)
 SICHERHEIT.md              Anleitung: Login einrichten, Regeln veröffentlichen
@@ -82,7 +84,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.4.6` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.5.7` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -114,10 +116,23 @@ Nicht mehr benutzt: `quizes`, `drafts` (alte Einzel-Quize), `sommerferien_*`.
 
 ---
 
+## Konto, Punkte, Rangliste (gemeinsam/konto.js, rangliste/) – Supabase
+- Alles rund um Konten liegt in **Supabase** (Projekt `latein-lernen`, Region Frankfurt, Ref `rcggqcaojqdgugfxbtjg`). Lerninhalte und der **Admin-Login bleiben in Firebase**; beides ist getrennt. Eine spätere Umstellung der Lerninhalte auf Supabase ist geplant.
+- `konto.js` lädt `supabase-js` selbst per CDN (jsDelivr) und hat URL + publishable key als Konstanten (öffentlich, das ist so vorgesehen). Geschützt wird über Row Level Security und Datenbankfunktionen.
+- Anmeldung: E-Mail/Passwort und Google (Weiterleitung, kommt zur selben Seite zurück). Microsoft und Apple sind noch nicht eingebaut. Ohne Konto bleibt alles nutzbar, nur Punkte und Cloud-Sicherung fehlen.
+- Tabellen (public): `profiles` (öffentlich lesbar: `user_id, nickname, points`), `progress` (privat: `results` = Quiz-Ergebnisse `quiz_result_*`), `daily_awards` (intern, Tageszähler), `moderators`. Clients dürfen `profiles` nicht schreiben.
+- Funktionen (nur für angemeldete Personen): `set_nickname(text)`, `award_points(jsonb)`, `award_bonus(text,text,int)`, `my_daily()`, `is_moderator()`, `remove_profile(uuid)`, `delete_my_account()`. Die Punkte-Regeln gelten **auf dem Server**: Latein → Deutsch 1 Punkt, Deutsch → Latein 3 Punkte pro Vokabel; dieselbe Vokabel je Richtung höchstens 3× pro Tag (= eine Liste zählt pro Richtung 3× am Tag); höchstens 5000 Punkte pro Tag (inkl. Bonus); höchstens 60 Einträge pro Aufruf. **Bonus** (`award_bonus`, nur bei einer einzelnen Vokabelliste = `_quizOrigin 'table'`, alles beim 1. Versuch richtig): Latein → Deutsch +10, Deutsch → Latein +50, höchstens 3× pro Liste und Richtung am Tag (Tabelle `daily_bonus`); „Alle Vokabeln", eigene Listen und Passivstämme geben Punkte pro Vokabel (nach den Tageslimits der Vokabeln), aber keinen Bonus. `Konto.POINTS`/`BONUS`/`DAILY_CAP` im Browser sind nur für die Anzeige.
+- Konto löschen: Knopf „Konto löschen“ in der Fußzeile neben „Admin“, nur sichtbar wenn angemeldet; nach Rückfrage ruft `Konto.deleteAccount()` die Funktion `delete_my_account` auf (löscht `auth.users`, Profil/Fortschritt/Tageszähler/Moderator hängen per `ON DELETE CASCADE` daran).
+- Spitzname Pflicht (3–20 Zeichen, `^[A-Za-z0-9ÄÖÜäöüß _.-]+$`), öffentlich, jeder Name nur einmal (ohne Groß-/Kleinschreibung). Echter Name und E-Mail landen nie in der Rangliste.
+- Haken im Quiz: `Quiz.check()` in `quiz-engine.js` → `Konto.award(mode, key)`; `showResult()` → `Konto.saveResult`. Punkte werden gesammelt (alle ~6 s) und gesendet; was nicht ankommt, bleibt in `localStorage` (`konto_queue_<uid>`) und wird später gesendet.
+- Moderatoren (dürfen auf der Rangliste „Entfernen"): Zeile in `public.moderators` (per SQL, z. B. `insert into public.moderators select id from auth.users where email = '…';`). Die Person wählt danach einen neuen Spitznamen.
+
+---
+
 ## Quiz-System (gemeinsam/quiz-engine.js, quiz-views.js)
 - **Spaced Repetition:** falsche Antworten kommen nach 5 anderen wieder
 - **Prüfungsmodus:** keine Wiederholung
-- Kreisdiagramm am Ende; Ergebnis pro Vokabelliste in `localStorage` (`quiz_result_<id>`) für das Mini-Diagramm auf der Karte
+- Kreisdiagramm am Ende; Ergebnis pro Vokabelliste für das Mini-Diagramm auf der Karte: **angemeldet nur in der Cloud** (`progress.results`), **abgemeldet nur im Browser** (`localStorage` `quiz_result_<id>`) – nie gemischt oder kopiert; Zugriff immer über `Konto.getResult/saveResult`
 
 ### Vokabel-Quiz (`VokabelQuiz`)
 - Richtung ist eine Einzelauswahl: Latein → Deutsch ODER Deutsch → Latein, standardmäßig nichts gewählt

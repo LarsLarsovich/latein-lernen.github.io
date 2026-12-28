@@ -1579,3 +1579,54 @@ div.topic-card { cursor: pointer; }
 .gt-note { font-size: 14px; color: var(--text2); margin-top: 1.5rem; }
 .gt-note a { color: var(--accent); text-decoration: none; }
 .gt-note a:hover { text-decoration: underline; }
+
+/* ── Konto, Punkte und Rangliste (gemeinsam/konto.js, rangliste/) ── */
+.konto-btn { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.konto-modal { max-width: 380px; }
+.konto-intro { font-size: 13px; color: var(--text2); margin: -0.4rem 0 1.1rem; line-height: 1.55; }
+.konto-intro--small { font-size: 12px; color: var(--text3); margin: 1rem 0 1.2rem; }
+.konto-intro code { font-size: 12px; color: var(--accent2); }
+.konto-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.konto-or { display: flex; align-items: center; gap: 10px; margin: 1.1rem 0; color: var(--text3); font-size: 12px; }
+.konto-or::before, .konto-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.konto-actions { display: flex; gap: 10px; margin-top: 0.4rem; }
+.konto-actions > * { flex: 1; text-align: center; }
+.konto-actions--col { flex-direction: column; }
+.konto-link { display: block; margin: 0.9rem auto 0; background: none; border: none; color: var(--text3); font-family: var(--font-body); font-size: 12px; cursor: pointer; text-decoration: underline; }
+.konto-link:hover { color: var(--accent); }
+a.konto-rank-link { text-decoration: none; display: block; }
+.konto-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; text-align: center; }
+.konto-card-name { font-family: var(--font-title); font-size: 17px; font-weight: 600; color: var(--text); word-break: break-word; }
+.konto-card-points { font-size: 14px; color: var(--accent); margin-top: 4px; }
+.konto-card-points span { font-size: 26px; font-weight: 600; }
+.konto-card-rank { font-size: 12px; color: var(--text3); margin-top: 2px; min-height: 1.2em; }
+.konto-plus { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--accent); background: rgba(224,123,42,0.12); border-radius: 10px; padding: 0 8px; }
+
+.rl-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.3rem; margin-bottom: 1.4rem; }
+.rl-banner-name { font-family: var(--font-title); font-size: 16px; font-weight: 600; }
+.rl-banner-sub { font-size: 13px; color: var(--text2); }
+.rl-table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.rl-table { width: 100%; border-collapse: collapse; }
+.rl-table th { text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); }
+.rl-table th:last-child, .rl-points { text-align: right; }
+.rl-table td { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 15px; }
+.rl-table tbody tr:last-child td { border-bottom: none; }
+.rl-rank { width: 64px; font-family: var(--font-title); font-weight: 600; color: var(--text3); }
+.rl-rank--1 { color: #e0b32a; } .rl-rank--2 { color: #b9b9b9; } .rl-rank--3 { color: #c4803f; }
+.rl-name { word-break: break-word; }
+.rl-points { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.rl-me-row { background: rgba(224,123,42,0.07); }
+.rl-you { font-size: 11px; color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 10px; padding: 0 7px; margin-left: 6px; }
+.rl-admin { text-align: right; width: 1%; white-space: nowrap; }
+.rl-empty { text-align: center; color: var(--text3); padding: 3rem 1rem; }
+@media (max-width: 560px) {
+  .konto-btn { max-width: 120px; }
+  .rl-banner { flex-direction: column; align-items: flex-start; }
+  .rl-table th, .rl-table td { padding: 0.65rem 0.8rem; }
+  .rl-rank { width: 48px; }
+}
+
+.footer-konto-del:hover { color: #d47070; }
+
+.konto-bonus { display: inline-block; margin: -1rem 0 1.6rem; font-size: 14px; font-weight: 600; color: var(--accent); background: rgba(224,123,42,0.12); border: 1px solid rgba(224,123,42,0.35); border-radius: 20px; padding: 6px 16px; }
+.konto-bonus--off { font-weight: 400; font-size: 12px; color: var(--text3); background: none; border-color: var(--border); }

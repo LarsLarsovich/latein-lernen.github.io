@@ -80,3 +80,36 @@ Nicht mehr gebraucht werden außerdem diese Sammlungen (können gelöscht werden
 - **Admin entfernen** (⚙️ → Entfernen) nimmt nur die Rechte weg. Das Konto selbst kannst du in der Konsole unter Authentication → Users löschen.
 - Der Firebase-`apiKey` in `gemeinsam/firebase.js` ist kein Geheimnis; er darf öffentlich sein. Geschützt wird über die Regeln.
 - Jeder kann sich technisch ein Firebase-Konto anlegen, aber ohne Eintrag in `admins` hat es keinerlei Rechte.
+
+---
+
+## 5. Konten für Lernende (Rangliste) einrichten – Supabase
+
+Konten, Punkte und Rangliste liegen **nicht in Firebase, sondern in Supabase** (Projekt `latein-lernen`).
+Die Tabellen und Regeln sind schon angelegt. Einmalig im Supabase-Dashboard
+(https://supabase.com/dashboard → Projekt `latein-lernen`):
+
+1. **Authentication → URL Configuration**
+   - Site URL: `https://larslarsovich.github.io/latein-lernen.github.io/`
+   - Redirect URLs hinzufügen: `https://larslarsovich.github.io/latein-lernen.github.io/**` und für den lokalen Test `http://localhost:3000/**`
+2. **E-Mail-Bestätigung entscheiden** (Authentication → Sign In / Providers → Email → „Confirm email"):
+   Ist sie an (Standard), bekommt jede neue Person eine Mail mit Bestätigungslink. Der eingebaute Mail-Versand von
+   Supabase schickt aber nur sehr wenige Mails pro Stunde. Für eine Klasse ist es einfacher, „Confirm email" **auszuschalten**
+   (oder später einen eigenen SMTP-Dienst einzutragen).
+3. **Google-Login** (Authentication → Sign In / Providers → Google):
+   - In der Google Cloud Console (https://console.cloud.google.com) → APIs & Dienste → Anmeldedaten → **OAuth-Client-ID** → Typ „Webanwendung".
+   - Autorisierte JavaScript-Quelle: `https://larslarsovich.github.io`
+   - Autorisierter Weiterleitungs-URI: `https://rcggqcaojqdgugfxbtjg.supabase.co/auth/v1/callback`
+   - Client-ID und Client-Secret in Supabase beim Google-Provider eintragen und aktivieren.
+4. **Moderator werden** (damit du Einträge von der Rangliste entfernen kannst): erst selbst ein Konto auf der Seite anlegen,
+   dann im Supabase **SQL Editor**:
+   `insert into public.moderators select id from auth.users where email = 'deine@mail.at';`
+5. Test: auf der Website oben **Anmelden** → Spitzname wählen → ein Vokabel-Quiz „Eingeben" spielen → unter **Rangliste** nachsehen.
+
+Hinweise:
+- Admin-Konten (Abschnitt 1–4, Firebase) und Konten der Lernenden (Supabase) sind komplett getrennt.
+- Die Punkte-Regeln prüft der Server (Tagesgrenzen pro Vokabel und insgesamt). Ob eine Antwort wirklich richtig war,
+  weiß der Server nicht; ganz fälschungssicher ist das System deshalb nicht.
+- Der „publishable key" in `gemeinsam/konto.js` ist öffentlich und darf im Code stehen. Den „secret key"/`service_role`-Schlüssel
+  darfst du **nie** in den Code schreiben.
+- Microsoft- und Apple-Login sind nicht eingebaut. Apple braucht ein kostenpflichtiges Apple-Developer-Konto.
