@@ -84,7 +84,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.5.8` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.6.0` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -216,6 +216,9 @@ Nicht mehr benutzt: `quizes`, `drafts` (alte Einzel-Quize), `sommerferien_*`.
 
 ## Hinweis „Neu" (shell.js)
 - `App._initNews()` zeigt einmal pro Browser ein Fenster mit Neuerungen (`.news-overlay`); gemerkt in `localStorage` unter `App.NEWS_KEY`. Neuer Hinweis: Schlüssel ändern und Text in `_initNews` anpassen. Angemeldete sehen ihn nicht; „Jetzt anmelden" öffnet `Konto.open()`.
+
+## Icon / Web-App
+- Tempel-Icon: `favicon.svg` (immer schwarz mit orangem Tempel, kein Hell-Modus), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180 px, schwarz/orange, ohne Rundung; iOS rundet selbst), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `site.webmanifest` (Web-App „Latein", dunkel). Verlinkt im `<head>` jeder `index.html`. Beim Ändern die Cache-Nummer mit erhöhen.
 
 ## Google Analytics
 - Measurement ID `G-LY0LGYY3GZ`, im `<head>` jeder `index.html`
