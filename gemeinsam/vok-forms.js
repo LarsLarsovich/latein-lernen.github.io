@@ -13,7 +13,7 @@
 //   4. sonst         – automatisch aus grammar.js.
 //
 // Feldnamen (= Schlüssel in r.forms): Spalten-Präfix + Zeile, z.B.
-//   praes_p1sg · impf_p3pl · fut_p1sg · perf_p2sg · plqpf_p1pl · imp_sg
+//   praes_p1sg · impf_p3pl · fut_p1sg · perf_p2sg · plqpf_p1pl · imp_sg · pas_praes_p1sg (Passiv)
 //   sg_nom · pl_abl · m_sg_gen · n_pl_akk · de_praes_p1sg · de_sg_nom
 const VokForms = {
 
@@ -37,7 +37,10 @@ const VokForms = {
       { id: 'perf',  title: 'Perfekt Aktiv',         rows: this.PERSONS, first: 'Person', cols: lat('perf_') },
       { id: 'plqpf', title: 'Plusquamperfekt Aktiv', rows: this.PERSONS, first: 'Person', cols: lat('plqpf_') },
       { id: 'imp',   title: 'Imperativ Präsens',     rows: this.NUMERI,  first: 'Form',
-        cols: [{ label: 'Latein', prefix: 'imp_' }, { label: 'Deutsch', prefix: 'de_imp_', de: true }] }
+        cols: [{ label: 'Latein', prefix: 'imp_' }, { label: 'Deutsch', prefix: 'de_imp_', de: true }] },
+      // voice:'pas' = Passiv (in der Detailansicht hinter dem Umschalter)
+      ...[['praes', 'Präsens'], ['impf', 'Imperfekt'], ['fut', 'Futur I'], ['perf', 'Perfekt'], ['plqpf', 'Plusquamperfekt']].map(([id, title]) =>
+        ({ id: 'pas_' + id, voice: 'pas', title: title + ' Passiv', rows: this.PERSONS, first: 'Person', cols: lat('pas_' + id + '_') }))
     ];
     if (type === 'noun') return [
       { id: 'dekl', title: 'Deklination', rows: this.CASES, first: 'Kasus',
@@ -57,7 +60,7 @@ const VokForms = {
 
   // Tabellen eines unregelmäßigen Verbs: wie ein normales Verb, dazu die Infinitive
   layoutIrregular() {
-    return [...this.layout('verb'),
+    return [...this.layout('verb').filter(sec => sec.voice !== 'pas'),
       { id: 'inf', title: 'Infinitive', rows: this.INFS, first: 'Form',
         cols: [{ label: 'Latein', prefix: 'inf_' }, { label: 'Deutsch', prefix: 'de_inf_', de: true }] }];
   },
@@ -91,6 +94,8 @@ const VokForms = {
       klass = Latin.KONJ[c.klass || 'irr'].long;
       ['praes', 'impf', 'fut', 'perf', 'plqpf'].forEach(t => put(t + '_', this.PERSONS, c[t]));
       put('imp_', this.NUMERI, c.imp);
+      const p = Latin.passive(r.lat, r.fall2, r.ppp);
+      Object.keys(p).forEach(t => put('pas_' + t + '_', this.PERSONS, p[t]));
       const de = this._deBase(r);
       if (c.praes) put('de_praes_', this.PERSONS, German.conjugateVerb(de));
       if (c.imp)   put('de_imp_',   this.NUMERI,  German.imperativVerb(de));
@@ -131,7 +136,10 @@ const VokForms = {
     const manual = !!r.forms;
     const irr    = (!manual && type === 'verb') ? this.irregularFor(r) : null;
     const old    = (manual || irr) ? null : this._legacy(legacy, type);
+    // Von Hand eingetragene Formen aus der Zeit vor dem Passiv: das Passiv kommt dann weiter aus den Regeln
+    const autoPas = manual && !Object.keys(r.forms).some(k => k.startsWith('pas_'));
     const value  = key => {
+      if (autoPas && key.startsWith('pas_')) return auto.forms[key];
       if (manual) return r.forms[key];
       if (irr)    return (irr.forms || {})[key];
       if (old && key in old) return old[key];

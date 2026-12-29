@@ -1637,3 +1637,56 @@ a.konto-rank-link { text-decoration: none; display: block; }
 
 .konto-bonus { display: inline-block; margin: -1rem 0 1.6rem; font-size: 14px; font-weight: 600; color: var(--accent); background: rgba(224,123,42,0.12); border: 1px solid rgba(224,123,42,0.35); border-radius: 20px; padding: 6px 16px; }
 .konto-bonus--off { font-weight: 400; font-size: 12px; color: var(--text3); background: none; border-color: var(--border); }
+
+/* ── Umschalter Aktiv | Passiv ── */
+.voice-switch { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 1.4rem; background: var(--bg2); border: 1px solid var(--border2); border-radius: 999px; }
+.voice-btn { font-family: var(--font-body); font-size: 14px; font-weight: 500; padding: 8px 22px; border: 0; border-radius: 999px; background: none; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.voice-btn:hover { color: var(--accent); }
+.voice-btn.active { background: var(--accent); color: #111; font-weight: 600; }
+.voice-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#vok-detail-content .voice-switch { margin: 1.4rem 0 0; }
+
+/* ── Grammatik-Tafeln im Grid: so viele Karten nebeneinander, wie Platz haben ── */
+.gt-grid, .forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.6rem 1.4rem; align-items: start; }
+.gt-grid > *, .forms-grid > * { min-width: 0; }
+.gt-grid--4 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.gt-card--full { grid-column: 1 / -1; }
+@media (min-width: 760px) { .gt-card--wide { grid-column: span 2; } }
+.gt-part { font-family: var(--font-title); font-size: 21px; font-weight: 700; color: var(--accent); margin: 2.6rem 0 1.1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.gt-part span { font-family: var(--font-body); font-size: 14px; font-weight: 400; color: var(--text2); }
+.gt-card-title { font-size: 14.5px; font-weight: 600; color: var(--text); margin-bottom: 0.55rem; }
+.gt-card-title span { display: block; font-size: 13px; font-weight: 400; color: var(--text3); margin-top: 2px; }
+.gt-card .case-cell, .gt-card td:nth-child(2) { white-space: nowrap; }
+.gt-card td.case-cell { font-size: 11.5px; }
+/* erste Spalte enthält lateinische Wörter statt einer Beschriftung */
+.gt-card--full td:nth-child(2) { white-space: normal; }
+.gt-card--lat td.case-cell { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; white-space: normal; }
+/* Ab hier feste Spalten, damit jede Reihe die volle Breite füllt */
+@media (min-width: 1100px) {
+  .gt-grid, .forms-grid { grid-template-columns: repeat(3, 1fr); }
+  .gt-grid--4, .gt-grid--neben4 { grid-template-columns: repeat(4, 1fr); }
+  /* Tabelle mit Merkkästen daneben: die Kästen beginnen auf Höhe der Tabelle und sind gleich hoch */
+  .gt-grid--neben { row-gap: 0; margin-bottom: 1.6rem; }
+  .gt-grid--neben > .gt-card { display: contents; }
+  .gt-grid--neben > .gt-card > .gt-card-title { grid-row: 1; grid-column: 1 / -1; }
+  .gt-grid--neben > .gt-card > .dekl-table-wrap { grid-row: 2; }
+  .gt-grid--neben > .gt-card--wide > .dekl-table-wrap { grid-column: span 2; }
+  .gt-grid--neben > .gt-merk { grid-row: 2; }
+}
+@media (min-width: 1400px) { .gt-grid--5 { grid-template-columns: repeat(5, 1fr); } }
+.gt-merk { align-self: stretch; }
+@media (max-width: 600px) { .gt-card .gt-table th, .gt-card .gt-table td { padding-left: 7px; padding-right: 7px; } }
+.voice-switch + [data-voice] > .gt-part:first-child { margin-top: 0.6rem; }
+.gt-de { color: var(--text2); font-size: 13px; }
+.gt-merk { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.2rem; font-size: 14px; line-height: 1.6; color: var(--text2); }
+.gt-merk p + p { margin-top: 0.55rem; }
+.gt-merk b { color: var(--text); font-weight: 600; }
+.gt-merk em, .gt-note em { font-style: normal; color: var(--text); }
+.gt-merk em b, .gt-note em b { color: var(--accent); }
+.gt-merk a { color: var(--accent); }
+.gt-grid--stufen .gt-merk em { font-size: 18px; }
+.forms-grid .forms-section-title--spaced { margin-top: 1.2rem; }
+.forms-grid { gap: 0.4rem 1.4rem; }
+
+/* Startseite: bleibt eine Karte allein in der letzten Reihe, füllt sie die Reihe */
+@media (min-width: 1100px) { #topic-grid > .topic-card:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }

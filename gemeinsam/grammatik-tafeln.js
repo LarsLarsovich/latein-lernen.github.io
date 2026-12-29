@@ -33,28 +33,27 @@ const GrammarTables = {
     '</div>';
   },
 
-  // Einfache Konjugations-Sektion: nur Präsens
-  _konjSection(title, example, rows) {
-    return '<div class="gt-section">' +
-      '<div class="gt-section-title">' + escHtml(title) +
-        '<span class="gt-example">Beispiel: <em>' + escHtml(example) + '</em></span></div>' +
-      '<div class="dekl-table-wrap"><table class="dekl-table gt-table">' +
-        '<thead><tr><th>Person</th><th>Form</th></tr></thead>' +
-        '<tbody>' + rows + '</tbody>' +
-      '</table></div></div>';
+  // ── Karten im Grid (Konjugationen, Steigerung) ────────────
+  grid(cards, cls) { return '<div class="gt-grid' + (cls ? ' ' + cls : '') + '">' + cards.join('') + '</div>'; },
+
+  head(title, sub) {
+    return '<h2 class="gt-part">' + escHtml(title) + (sub ? '<span>' + escHtml(sub) + '</span>' : '') + '</h2>';
   },
 
-  // Hilfsmethode: eine Zeitmorphologie-Tabelle (Perfekt / PQP)
-  _zeitTable(label, deLabel, stem, endings, self) {
-    return '<div class="gt-tense-title">' + escHtml(label) +
-      '<span class="gt-tense-de">' + escHtml(deLabel) + '</span></div>' +
-      '<div class="dekl-table-wrap"><table class="dekl-table gt-table">' +
-        '<thead><tr><th>Person</th><th>Form</th></tr></thead><tbody>' +
-        ['1. Sg. (ich)','2. Sg. (du)','3. Sg. (er/sie/es)','1. Pl. (wir)','2. Pl. (ihr)','3. Pl. (sie)']
-          .map(function(p,i){
-            return '<tr><td class="case-cell">' + escHtml(p) + '</td><td>' + self._hl(stem, endings[i]) + '</td></tr>';
-          }).join('') +
-      '</tbody></table></div>';
+  // Tabelle mit Überschrift. rows = [[zelle, …]], Zellen sind fertiges HTML; die 1. Spalte ist die Beschriftung.
+  card(title, sub, heads, rows, cls) {
+    return '<div class="gt-card' + (cls ? ' ' + cls : '') + '"><div class="gt-card-title">' + escHtml(title) +
+      (sub ? '<span>' + escHtml(sub) + '</span>' : '') + '</div>' +
+      '<div class="dekl-table-wrap"><table class="dekl-table gt-table"><thead><tr>' +
+      heads.map(h => '<th>' + escHtml(h) + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map((c, i) => '<td' + (i ? '' : ' class="case-cell"') + '>' + c + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></div></div>';
+  },
+
+  // Merkkasten: lines = fertiges HTML (<em> = Latein)
+  note(title, lines) {
+    return '<div class="gt-merk"><div class="gt-card-title">' + escHtml(title) + '</div>' +
+      lines.map(l => '<p>' + l + '</p>').join('') + '</div>';
   },
 
   // Match each video height to its sibling table height

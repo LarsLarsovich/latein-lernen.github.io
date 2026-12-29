@@ -43,7 +43,8 @@ gemeinsam/                 von mehreren Seiten benutzt
 vokabeln/        index.html, vokabeln.js (Editor, VokSearch, Lernmodi), vok-detail.js, flashcards.js, matching.js
 pronomina/       index.html, pronomina.js
 deklinationen/   index.html, deklinationen.js   (feste Tafeln + YouTube-Videos)
-konjugationen/   index.html, konjugationen.js   (feste Tafeln)
+konjugationen/   index.html, konjugationen.js   (feste Tafeln, Aktiv | Passiv)
+steigerung/      index.html, steigerung.js      (feste Tafeln: Komparativ, Superlativ, unregelmäßig)
 unregelmaessige/ index.html, unregelmaessige.js (Irregular: jede Form von Hand)
 kulturkunde/     index.html, goetter.js         (Goetter: Übersicht, Detail, Editor, Stammbaum)
 meldungen/       index.html, meldungen.js       (nur Admins: Meldungen nach Kategorie)
@@ -85,7 +86,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.7.1` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.8.1` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -180,7 +181,7 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 
 ### Formentabellen (gemeinsam/vok-forms.js)
 - `VokForms.build(r, legacy)` liefert alle Tabellen einer Vokabel
-- Verben: Präsens, Imperfekt, Futur I, Perfekt, Plusquamperfekt, Imperativ · Nomen: 6 Fälle Sg./Pl. · Adjektive: 6 Fälle × m/f/n × Sg./Pl.
+- Verben: Präsens, Imperfekt, Futur I, Perfekt, Plusquamperfekt, Imperativ, dazu Passiv (`Latin.passive`, Felder `pas_praes_…` bis `pas_plqpf_…`; Perfekt/Plusquamperfekt nur mit `ppp`; Verben ohne Akkusativobjekt stehen in `Latin.NO_PASSIVE`) · Nomen: 6 Fälle Sg./Pl. · Adjektive: 6 Fälle × m/f/n × Sg./Pl.
 - Quelle der Formen, in dieser Reihenfolge:
   1. `r.forms` – vom Admin bei der Vokabel eingetragen (dann KEIN Algorithmus mehr)
   2. Eintrag auf der Seite „Unregelmäßige Verben" mit gleichem Infinitiv
@@ -206,7 +207,9 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 - Weiteres Kulturkunde-Thema: eine Karte in `page-home` und eine eigene `<main id="page-…">` in `kulturkunde/index.html` ergänzen
 
 ## Grammatik-Tafeln
-- Feste Inhalte in `deklinationen/deklinationen.js` und `konjugationen/konjugationen.js`
+- Feste Inhalte in `deklinationen/deklinationen.js`, `konjugationen/konjugationen.js` und `steigerung/steigerung.js`
+- Bausteine in `gemeinsam/grammatik-tafeln.js`: `grid(karten)`, `card(titel, untertitel, spalten, zeilen)`, `note(titel, zeilen)` (Merkkasten), `head(titel)`; Karten stehen per CSS Grid nebeneinander (`.gt-grid`)
+- Konjugationen haben den Umschalter Aktiv | Passiv (`VoiceSwitch` in `utils.js`, Direktlink `konjugationen/#passiv`). Passiv gegliedert in Präsensstamm (eigene Endungen) und Perfektstamm (PPP + esse, inkl. Futur exakt)
 - Endungen orange (`.gt-ending`), Stamm normal (`.gt-stem`)
 
 ---

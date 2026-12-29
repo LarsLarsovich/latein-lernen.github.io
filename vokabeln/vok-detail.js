@@ -36,8 +36,11 @@ const VokDetail = {
     if (data.irregular) html += `<a class="vok-meta-chip vok-link-chip" href="${App.topicUrl('unregelmaessige')}?verb=${encodeURIComponent(data.irregular.id)}">Unregelmäßige Verben →</a>`;
     html += `</div></div>`;
 
-    const shown = data.sections.filter(sec => !sec.empty);
-    shown.forEach((sec, n) => {
+    const shown  = data.sections.filter(sec => !sec.empty);
+    const hasPas = shown.some(sec => sec.voice === 'pas');
+    if (hasPas) html += VoiceSwitch.html('VokDetail.setVoice');
+    const table = (sec, n) => {
+      let html = '<div class="forms-cell">';
       const sub = (n === 0 && data.klass) ? ` <span class="forms-subtitle">– ${escHtml(data.klass)}</span>` : '';
       html += `<div class="forms-section-title forms-section-title--spaced">${escHtml(sec.title)}${sub}</div>`;
       html += `<div class="dekl-table-wrap"><table class="dekl-table"><thead><tr><th>${sec.first}</th>`;
@@ -50,8 +53,14 @@ const VokDetail = {
         });
         html += `</tr>`;
       });
-      html += `</tbody></table></div>`;
-    });
+      return html + `</tbody></table></div></div>`;
+    };
+    // Aktiv und Passiv getrennt, die Tabellen je nach Platz nebeneinander
+    const grid = (voice, list) => list.length
+      ? `<div class="${list.length > 1 ? 'forms-grid' : ''}" data-voice="${voice}">${list.map((sec, i) => table(sec, voice === 'act' ? i : -1)).join('')}</div>` : '';
+    html += grid('act', shown.filter(sec => sec.voice !== 'pas'));
+    if (hasPas) html += `<div data-voice="pas">${grid('pas', shown.filter(sec => sec.voice === 'pas')).replace(' data-voice="pas"', '')}
+      ${Latin._has(r.ppp) ? `<p class="gt-note">Im Perfekt und Plusquamperfekt richtet sich das PPP nach dem Subjekt, z. B. <em>${escHtml(r.ppp.trim().slice(0, -2))}<b>a</b> est</em> bei einem weiblichen Subjekt.</p>` : ''}</div>`;
 
     const adminHint = state.adminLoggedIn ? ' Über „Formen“ kannst du sie eintragen.' : '';
     if (type === 'verb' && !data.manual && data.sections[0].empty) {
@@ -65,8 +74,12 @@ const VokDetail = {
 
     document.getElementById('vok-detail-content').innerHTML = html;
     document.getElementById('vok-detail-back').onclick = () => App.goBack();
+    if (hasPas) this.setVoice('act');
     App.showPage('vok-detail', r.lat || '');
   },
+
+  // Umschalter Aktiv | Passiv
+  setVoice(voice) { VoiceSwitch.set(document.getElementById('vok-detail-content'), voice); },
 
   // Eine Zeile der Vokabelliste ändern und speichern.
   // change(row) liefert die neue Zeile; dropLegacy entfernt die alte Teil-Überschreibung.

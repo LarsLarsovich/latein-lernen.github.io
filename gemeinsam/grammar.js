@@ -196,6 +196,54 @@ const Latin = {
     return out;
   },
 
+  // Verben ohne (persönliches) Passiv: sie haben kein Akkusativobjekt, "venior" gibt es also nicht.
+  NO_PASSIVE: new Set(('abstinere accidere advenire ambulare apparere appropinquare ardere audere cadere carere cedere certare ' +
+    'clamare considere consistere constare contendere convenire credere desinere dolere dormire dubitare errare existere exsistere ' +
+    'favere flere fugere gaudere imperare laborare ludere manere navigare nocere parere persuadere pervenire placere properare ' +
+    'pugnare regnare resistere respondere sedere servire solere stare studere tacere vadere venire vivere').split(' ')),
+
+  // Passiv aller Zeiten (je 6 Formen oder null), ppp = 4. Stammform, z.B. "amatum".
+  passive(inf, sg1, ppp) {
+    inf = this._inf(inf).toLowerCase();
+    sg1 = this._has(sg1) ? sg1.trim() : '';
+    ppp = this._has(ppp) ? ppp.trim() : '';
+    const out   = { praes: null, impf: null, fut: null, perf: null, plqpf: null };
+    const klass = this.verbClass(inf, sg1);
+    if (!klass || !sg1 || this.NO_PASSIVE.has(inf)) return out;
+
+    const add = (stem, ends) => ends.map(e => stem + e);
+    const bar = ['bar', 'baris', 'batur', 'bamur', 'bamini', 'bantur'];
+    const bor = ['bor', 'beris', 'bitur', 'bimur', 'bimini', 'buntur'];
+    const ar  = ['ar', 'eris', 'etur', 'emur', 'emini', 'entur'];
+    const b   = inf.slice(0, -3);
+    if (inf !== 'facere') {                      // facere hat im Präsensstamm ein eigenes Passiv (fieri)
+      if (klass === 'a') {
+        out.praes = add(b, ['or', 'aris', 'atur', 'amur', 'amini', 'antur']);
+        out.impf  = add(b + 'a', bar);  out.fut = add(b + 'a', bor);
+      } else if (klass === 'e') {
+        out.praes = add(b, ['eor', 'eris', 'etur', 'emur', 'emini', 'entur']);
+        out.impf  = add(b + 'e', bar);  out.fut = add(b + 'e', bor);
+      } else if (klass === 'i') {
+        out.praes = add(b, ['ior', 'iris', 'itur', 'imur', 'imini', 'iuntur']);
+        out.impf  = add(b + 'ie', bar); out.fut = add(b + 'i', ar);
+      } else if (klass === 'kons') {
+        const s = sg1.slice(0, -1);
+        out.praes = add(s, ['or', 'eris', 'itur', 'imur', 'imini', 'untur']);
+        out.impf  = add(s + 'e', bar);  out.fut = add(s, ar);
+      } else {                                   // misch: capior, caperis
+        const s = sg1.slice(0, -2);
+        out.praes = add(s, ['ior', 'eris', 'itur', 'imur', 'imini', 'iuntur']);
+        out.impf  = add(s + 'ie', bar); out.fut = add(s + 'i', ar);
+      }
+    }
+    if (/um$/.test(ppp) && !/\s/.test(ppp)) {    // PPP + Form von esse
+      const sg = ppp.slice(0, -2) + 'us ', pl = ppp.slice(0, -2) + 'i ';
+      out.perf  = [sg + 'sum',  sg + 'es',   sg + 'est',  pl + 'sumus',  pl + 'estis',  pl + 'sunt'];
+      out.plqpf = [sg + 'eram', sg + 'eras', sg + 'erat', pl + 'eramus', pl + 'eratis', pl + 'erant'];
+    }
+    return out;
+  },
+
   // ── Nomen ─────────────────────────────────────────────────
   // Liefert { decl, sg[6], pl[6] } in der Reihenfolge Nom, Gen, Dat, Akk, Vok, Abl
   declineNoun(nom, gen, genus, dekl) {

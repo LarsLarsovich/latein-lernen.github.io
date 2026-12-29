@@ -1,7 +1,7 @@
 'use strict';
 
 const Print = {
-  URL:  'larslarsovich.github.io/latein-lernen.github.io',
+  URL:  'lateinlernen.at',
 
   _date() {
     return new Date().toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -49,7 +49,11 @@ const Print = {
       'font-size:6.5pt;color:' + CT2 + ';}' +
 
       /* ── Inhaltsbereich ── */
-      '.body{padding-top:16mm;padding-bottom:11mm;}' +
+      // Der Inhalt steckt in einer Tabelle: Kopf und Fuß einer Tabelle wiederholt der Browser auf jeder
+      // Seite. So bleibt überall Platz für die feste Kopf- und Fußzeile.
+      '.pg>thead>tr,.pg>tfoot>tr{background:none;}' +
+      '.pg>*>tr>td{padding:0;border:0 !important;}' +
+      '.pg-top{height:16mm;}.pg-bottom{height:11mm;}' +
 
       /* ── Abschnittstitel (Alle Vokabeln / mehrere Listen) ── */
       '.ps{margin-bottom:5mm;}' +
@@ -94,7 +98,14 @@ const Print = {
       '.gt-video-side{display:none;}' +
       '.gt-row{display:block;}' +
       '.gt-table-side{display:block;width:auto;}' +
-      '.gt-table{width:100%;border-collapse:collapse;font-size:8.5pt;}'
+      '.gt-table{width:100%;border-collapse:collapse;font-size:8.5pt;}' +
+      '.gt-grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm;}' +
+      '.gt-card,.gt-merk{break-inside:avoid;}.gt-card--wide,.gt-card--full{grid-column:1/-1;}' +
+      '.gt-part{font-family:Cinzel,serif;font-size:11pt;color:' + CA + ';margin:5mm 0 2mm;break-after:avoid;' + EXA + '}' +
+      '.gt-part span,.gt-card-title span{font-family:Outfit,sans-serif;font-size:7.5pt;font-weight:400;color:' + CT2 + ';margin-left:6px;}' +
+      '.gt-card-title{font-weight:600;font-size:8.5pt;margin-bottom:1mm;}' +
+      '.gt-merk{border:0.5pt solid ' + CA3 + ';border-radius:4pt;padding:2mm 3mm;font-size:8pt;}.gt-merk p{margin-top:1mm;}' +
+      '.gt-de{color:' + CT2 + ';font-size:7.5pt;}a{color:inherit;}'
     );
   },
 
@@ -121,7 +132,9 @@ const Print = {
         '<span class="ph-title">' + escHtml(title) + '</span>' +
         '<span class="ph-spacer"></span>' +
       '</div>' +
-      '<div class="body">' + bodyHtml + '</div>' +
+      '<table class="pg"><thead><tr><td><div class="pg-top"></div></td></tr></thead>' +
+      '<tfoot><tr><td><div class="pg-bottom"></div></td></tr></tfoot>' +
+      '<tbody><tr><td>' + bodyHtml + '</td></tr></tbody></table>' +
       '<div class="pf">' +
         '<span>' + url + '</span>' +
         '<span>Abrufdatum: ' + date + '</span>' +
@@ -184,7 +197,14 @@ const Print = {
 
   // ── Konjugationen ─────────────────────────────────────────────
   konjugationen() {
-    var content = document.getElementById('gt-konj-content').innerHTML;
-    this._open('Konjugationen', '<div class="ps">' + content + '</div>');
+    // gedruckt wird, was gerade gewählt ist (Aktiv oder Passiv)
+    var root = document.getElementById('gt-konj-content');
+    var pas  = !root.querySelector('[data-voice="pas"]').classList.contains('hidden');
+    this._open('Konjugationen \u2013 ' + (pas ? 'Passiv' : 'Aktiv'), root.querySelector('[data-voice="' + (pas ? 'pas' : 'act') + '"]').innerHTML);
+  },
+
+  // ── Steigerung ────────────────────────────────────────────────
+  steigerung() {
+    this._open('Steigerung', document.getElementById('gt-steig-content').innerHTML);
   }
 };

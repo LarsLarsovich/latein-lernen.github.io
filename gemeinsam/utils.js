@@ -1,5 +1,22 @@
 'use strict';
 
+// ── Umschalter Aktiv | Passiv ─────────────────────────────────
+// Zeigt im Behälter root nur die Teile mit data-voice="act" bzw. "pas".
+const VoiceSwitch = {
+  html(fn) {
+    return `<div class="voice-switch" role="group" aria-label="Aktiv oder Passiv">` +
+      [['act', 'Aktiv'], ['pas', 'Passiv']].map(([v, label]) =>
+        `<button type="button" class="voice-btn" data-voice-btn="${v}" onclick="${fn}('${v}')">${label}</button>`).join('') + `</div>`;
+  },
+  set(root, voice) {
+    root.querySelectorAll('[data-voice]').forEach(el => el.classList.toggle('hidden', el.dataset.voice !== voice));
+    root.querySelectorAll('[data-voice-btn]').forEach(b => {
+      const on = b.dataset.voiceBtn === voice;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
+  }
+};
+
 // ── HTML-Escaping ─────────────────────────────────────────────
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
