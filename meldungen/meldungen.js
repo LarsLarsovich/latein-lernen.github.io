@@ -14,7 +14,14 @@ const Meldungen = {
     const admin = state.adminLoggedIn;
     document.getElementById('meld-locked').classList.toggle('hidden', admin);
     document.getElementById('meld-body').classList.toggle('hidden', !admin);
-    if (!admin) { this._loadedFor = null; return; }
+    if (!admin) {
+      this._loadedFor = null;
+      const checking = Konto.loggedIn() && !Konto.ready;      // Anmeldung wird noch geprüft
+      document.getElementById('meld-locked-text').textContent =
+        checking ? 'Wird geladen…' : Konto.user ? 'Diese Seite ist nur für Admins. Dein Konto hat keine Admin-Rechte.' : 'Diese Seite ist nur für Admins.';
+      document.getElementById('meld-login-btn').classList.toggle('hidden', checking || !!Konto.user);
+      return;
+    }
     if (this._loadedFor === state.currentAdmin.uid) return;
     this._loadedFor = state.currentAdmin.uid;
     await this.load();
@@ -24,8 +31,7 @@ const Meldungen = {
     const list = document.getElementById('meld-list');
     list.innerHTML = '<div class="empty-hint">Wird geladen…</div>';
     try {
-      const snap = await COL.reports.orderBy('timestamp', 'desc').limit(500).get();
-      this._docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      this._docs = await Meldebox.all();
       this.draw();
     } catch (e) { list.innerHTML = `<div class="empty-hint">Fehler beim Laden: ${escHtml(e.message)}</div>`; }
   },
@@ -86,7 +92,7 @@ const Meldungen = {
 
   async setRead(id, read) {
     try {
-      await COL.reports.doc(id).update({ read });
+      await Meldebox.setRead(id, read);
       const doc = this._docs.find(d => d.id === id); if (doc) doc.read = read;
       this.draw(); App.updateBellBadge();
     } catch (e) { alert('Fehler: ' + e.message); }
@@ -95,7 +101,7 @@ const Meldungen = {
   async remove(id) {
     if (!confirm('Diese Meldung endgültig löschen?')) return;
     try {
-      await COL.reports.doc(id).delete();
+      await Meldebox.remove(id);
       this._docs = this._docs.filter(d => d.id !== id);
       this.draw(); App.updateBellBadge();
     } catch (e) { alert('Fehler: ' + e.message); }

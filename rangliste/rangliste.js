@@ -34,11 +34,13 @@ const Rangliste = {
 
     if (!this.loaded) { list.innerHTML = '<div class="rl-empty">Wird geladen…</div>'; return; }
     if (this.error)   { list.innerHTML = `<div class="rl-empty">${escHtml(this.error)}</div>`; return; }
-    if (!this.entries.length) { list.innerHTML = '<div class="rl-empty">Noch niemand in der Rangliste. Sei der Erste!</div>'; return; }
+    // Admins stehen nicht in der Rangliste: für andere filtert die Datenbank, das eigene Profil hier
+    const myId = Konto.user?.id, mod = state.adminLoggedIn;
+    const entries = mod ? this.entries.filter(e => e.user_id !== myId) : this.entries;
+    if (!entries.length) { list.innerHTML = '<div class="rl-empty">Noch niemand in der Rangliste. Sei der Erste!</div>'; return; }
 
-    const myId = Konto.user?.id, mod = Konto.isModerator;
     let rank = 0, last = null, shown = 0;
-    const rows = this.entries.map(e => {
+    const rows = entries.map(e => {
       shown++;
       if (e.points !== last) { rank = shown; last = e.points; }   // gleiche Punkte = gleicher Platz
       const me = e.user_id === myId;
@@ -61,7 +63,7 @@ const Rangliste = {
     if (Konto.user && p && p.nickname) {
       el.innerHTML = `<div class="rl-banner">
         <div><div class="rl-banner-name">${escHtml(p.nickname)}</div>
-        <div class="rl-banner-sub">${p.points} Punkte${Konto.rank ? ' · Platz ' + Konto.rank : ''}</div></div>
+        <div class="rl-banner-sub">${state.adminLoggedIn ? 'Als Admin erscheinst du nicht in der Rangliste.' : `${p.points} Punkte${Konto.rank ? ' · Platz ' + Konto.rank : ''}`}</div></div>
         <button class="outline-btn btn--sm" onclick="Konto.open()">Mein Konto</button></div>`;
     } else if (Konto.ready && !Konto.user) {
       el.innerHTML = `<div class="rl-banner">
@@ -71,7 +73,7 @@ const Rangliste = {
     } else el.innerHTML = '';
   },
 
-  // Nur für Moderatoren: unpassenden Eintrag entfernen (die Person wählt danach einen neuen Spitznamen)
+  // Nur für Admins: unpassenden Eintrag entfernen (die Person wählt danach einen neuen Spitznamen)
   async remove(uid) {
     const e = this.entries.find(x => x.user_id === uid);
     if (!confirm(`„${e ? e.nickname : uid}“ aus der Rangliste entfernen?`)) return;
