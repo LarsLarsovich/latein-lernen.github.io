@@ -1,16 +1,17 @@
 'use strict';
 
-// ── Konto für Lernende: Anmeldung, Punkte, Rangliste (Supabase) ────────
+// ── Konto: Anmeldung, Punkte, Rangliste, Admin-Erkennung (Supabase) ────
 // Ohne Konto funktioniert die ganze Website wie bisher; mit Konto zählen die Punkte
 // aus dem Vokabel-Quiz „Eingeben" und der Fortschritt wird gesichert.
 //
-// Die Lerninhalte und der Admin-Login bleiben in Firebase. Alles rund um Konten liegt in Supabase
-// (Projekt "latein-lernen"). Der Schlüssel unten ist ein öffentlicher "publishable key" – das ist
+// Admins nutzen denselben Login: steht das Konto in der Tabelle "admins", erscheinen die Admin-Knöpfe von selbst.
+// Alles liegt in Supabase (Projekt "latein-lernen"); die Lerninhalte lädt gemeinsam/daten.js. Der Schlüssel unten ist ein öffentlicher "publishable key" – das ist
 // so vorgesehen; geschützt wird über Row Level Security und die Funktionen in der Datenbank:
 //   profiles       öffentlich lesbar: Spitzname + Punkte (Rangliste). Schreiben nur über Funktionen.
 //   progress       privat: Quiz-Ergebnisse der Listenkarten
 //   daily_awards   intern: Tageszähler pro Vokabel (Obergrenzen werden auf dem Server geprüft)
-//   Funktionen     set_nickname, award_points, award_bonus, my_daily, is_moderator, remove_profile, delete_my_account
+//   Funktionen     set_nickname, award_points, award_bonus, my_daily, my_role, remove_profile, delete_my_account,
+//                  admin_list, add_admin, remove_admin (nur Haupt-Admin)
 const Konto = {
 
   SUPABASE_URL: 'https://rcggqcaojqdgugfxbtjg.supabase.co',
@@ -34,7 +35,6 @@ const Konto = {
   _pendingResults: {},   // Ergebnisse, die vor dem Laden fertig wurden; werden danach gesendet
   ready: false,          // Anmeldestatus ist geklärt
   rank: null,
-  isModerator: false,
   _daily: {},            // heutige Treffer pro Vokabel (für die Anzeige)
   _queue: [],            // Punkte, die noch nicht gesendet sind: [{mode, key}]
   _timer: null,
@@ -99,6 +99,7 @@ const Konto = {
         <button class="start-btn" id="konto-nick-btn" onclick="Konto.saveNickname()">Speichern</button>
         <button class="outline-btn hidden" id="konto-nick-cancel" onclick="Konto.showView('account')">Abbrechen</button>
       </div>
+      <button class="konto-link" id="konto-nick-logout" onclick="Konto.logout()">Abmelden</button>
     </div>
 
     <div id="konto-view-account" class="hidden">
@@ -112,7 +113,22 @@ const Konto = {
       <div class="konto-actions konto-actions--col">
         <a class="start-btn konto-rank-link" href="${(typeof App !== 'undefined' ? App.topicUrl('rangliste') : '#')}">Rangliste anzeigen</a>
         <button class="outline-btn" onclick="Konto.editNickname()">Spitzname ändern</button>
+        <button class="outline-btn" id="konto-pass-btn" onclick="Konto.openPassword()">Passwort ändern</button>
         <button class="outline-btn" onclick="Konto.logout()">Abmelden</button>
+      </div>
+    </div>
+
+    <div id="konto-view-pass" class="hidden">
+      <div class="modal-title">Neues Passwort</div>
+      <div class="field-group">
+        <label>Neues Passwort <span class="label-note">(mindestens 6 Zeichen)</span></label>
+        <input type="password" id="konto-newpass" class="modal-input" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+      <div class="login-error hidden" id="konto-pass-error"></div>
+      <div class="report-success hidden" id="konto-pass-ok">✓ Gespeichert!</div>
+      <div class="konto-actions">
+        <button class="start-btn" id="konto-pass-save" onclick="Konto.savePassword()">Speichern</button>
+        <button class="outline-btn" onclick="Konto.closePassword()">Abbrechen</button>
       </div>
     </div>
 
@@ -133,18 +149,19 @@ const Konto = {
       if (e.key !== 'Enter' || document.getElementById('konto-overlay').classList.contains('hidden')) return;
       if (this._view === 'login') this.loginEmail();
       else if (this._view === 'nick') this.saveNickname();
+      else if (this._view === 'pass') this.savePassword();
     });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.flush(); });
     addEventListener('pagehide', () => this.flush());
-    const adminBtn = document.getElementById('footer-admin-btn');
-    if (adminBtn) {
+    const footer = document.querySelector('.site-footer');
+    if (footer) {
       const sep = document.createElement('span');
       sep.className = 'footer-sep hidden'; sep.id = 'konto-del-sep'; sep.textContent = '·';
       const del = document.createElement('button');
       del.className = 'footer-link footer-admin footer-konto-del hidden';
       del.id = 'konto-del-btn'; del.type = 'button'; del.textContent = 'Konto löschen';
       del.onclick = () => this.askDelete();
-      adminBtn.after(sep, del);
+      footer.append(sep, del);
     }
     this._renderButton();
     this._connect();
@@ -181,23 +198,30 @@ const Konto = {
 
   async _connect() {
     const sb = await this.client();
-    if (!sb) { this.ready = true; this._emitAuth(); return; }
+    if (!sb) { this.ready = true; this._setAdmin(null); this._emitAuth(); return; }
     // INITIAL_SESSION kommt einmal beim Start (auch ohne Anmeldung), danach bei Login/Logout.
     sb.auth.onAuthStateChange((event, session) => {
       // Nicht direkt in diesem Callback auf Supabase warten (Supabase-Hinweis: Verklemmung) → kurz verschieben
-      setTimeout(() => this._onSession(session), 0);
+      setTimeout(async () => {
+        if (event === 'PASSWORD_RECOVERY') {       // Link aus „Passwort vergessen?"
+          this._wantPass = true;
+          if (this.ready && this.user) { this.openPassword(); return; }
+        }
+        this._onSession(session);
+      }, 0);
     });
   },
 
   async _onSession(session) {
     const user = session?.user || null;
     if (!user) {
-      this.user = null; this.profile = null; this.rank = null; this.isModerator = false;
+      this.user = null; this.profile = null; this.rank = null;
       this._daily = {}; this.results = {}; this._pendingResults = {}; this._resultsLoaded = false;
-      this.ready = true; this._emitAuth();
+      this.ready = true; this._setAdmin(null); this._emitAuth();
       return;
     }
     if (this.user && this.user.id === user.id) { this.user = user; return; }   // gleiche Person, nur Token erneuert
+    this._setAdmin(null);                    // anderes Konto: Rechte erst nach der Prüfung
     this.user = user; this.profile = null; this.results = {}; this._resultsLoaded = false; this.ready = false; this._emitAuth();
     await this._load();
   },
@@ -205,16 +229,18 @@ const Konto = {
   async _load() {
     const sb = this.sb, uid = this.user.id;
     try {
-      const [prof, prog, daily, mod] = await Promise.all([
+      // Die Rolle hängt nicht am Rest: Admin bleibt man auch, wenn z.B. der Fortschritt nicht lädt
+      const [prof, prog, daily, role] = await Promise.all([
         sb.from('profiles').select('nickname, points').eq('user_id', uid).maybeSingle(),
         sb.from('progress').select('results').eq('user_id', uid).maybeSingle(),
         sb.rpc('my_daily'),
-        sb.rpc('is_moderator')
+        sb.rpc('my_role')
       ]);
+      if (this.user?.id !== uid) return;     // inzwischen abgemeldet oder anderes Konto
+      this._setAdmin(role.data ? { uid, name: prof.data?.nickname || this.user.email || '', isSuperAdmin: role.data === 'super' } : null);
       if (prof.error) throw prof.error;
       if (prog.error) throw prog.error;
       this._daily = daily.data || {};
-      this.isModerator = mod.data === true;
       this.profile = {
         nickname: prof.data?.nickname || null,
         points:   prof.data?.points || 0
@@ -226,7 +252,8 @@ const Konto = {
       this._queue = this._readQueue();
       this.ready = true;
       this._emitAuth();
-      if (!this.profile.nickname) { this.open(); }
+      if (this._wantPass) this.openPassword();
+      else if (!this.profile.nickname) { this.open(); }
       else { this._closeLogin(); this._loadRank(); if (this._queue.length) this._schedule(); }
     } catch (e) {
       console.error('Konto laden:', e);
@@ -234,6 +261,8 @@ const Konto = {
       this._closeLogin();
     }
   },
+
+  _setAdmin(admin) { if (typeof App !== 'undefined') App._setAdmin(admin); },
 
   // Nach erfolgreicher Anmeldung das Anmelde-Fenster schließen (andere Ansichten bleiben, wie sie sind)
   _closeLogin() {
@@ -330,6 +359,37 @@ const Konto = {
     await this.flush();
     this.close();
     await this.sb?.auth.signOut();
+  },
+
+  // ── Passwort ändern (auch nach „Passwort vergessen?") ─────
+  openPassword() {
+    this._wantPass = false;
+    document.getElementById('konto-newpass').value = '';
+    document.getElementById('konto-pass-ok').classList.add('hidden');
+    this._err('', 'konto-pass-error');
+    this.showView('pass');
+    document.getElementById('konto-overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('konto-newpass').focus(), 80);
+  },
+
+  closePassword() { this.profile?.nickname ? this.showView('account') : this.open(); },
+
+  async savePassword() {
+    const pass = document.getElementById('konto-newpass').value;
+    this._err('', 'konto-pass-error');
+    if (pass.length < 6) { this._err('Das Passwort braucht mindestens 6 Zeichen.', 'konto-pass-error'); return; }
+    const btn = document.getElementById('konto-pass-save');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const { error } = await this.sb.auth.updateUser({ password: pass });
+    btn.disabled = false;
+    if (error) {
+      this._err((error.code || '') === 'same_password' ? 'Das ist schon dein aktuelles Passwort.' : this._authMsg(error), 'konto-pass-error');
+      return;
+    }
+    document.getElementById('konto-newpass').value = '';
+    document.getElementById('konto-pass-ok').classList.remove('hidden');
+    setTimeout(() => { if (this._view === 'pass') this.closePassword(); }, 1200);
   },
 
   // ── Konto löschen ─────────────────────────────────────────
@@ -475,6 +535,7 @@ const Konto = {
 
   async _loadRank() {
     if (!this.sb || !this.user || !this.profile?.nickname) return;
+    if (state.adminLoggedIn) { this.rank = null; return; }      // Admins stehen nicht in der Rangliste
     try {
       const { count, error } = await this.sb.from('profiles').select('user_id', { count: 'exact', head: true }).gt('points', this.profile.points);
       if (error) throw error;
@@ -530,14 +591,18 @@ const Konto = {
 
   showView(v) {
     this._view = v;
-    ['login', 'nick', 'account', 'delete'].forEach(n => document.getElementById('konto-view-' + n).classList.toggle('hidden', n !== v));
+    ['login', 'nick', 'account', 'pass', 'delete'].forEach(n => document.getElementById('konto-view-' + n).classList.toggle('hidden', n !== v));
     if (v === 'account') this._fillAccount();
+    if (v === 'nick') document.getElementById('konto-nick-logout').classList.toggle('hidden', !!this.profile?.nickname);
     if (v === 'nick') setTimeout(() => document.getElementById('konto-nick').focus(), 80);
     if (v === 'login') setTimeout(() => document.getElementById('konto-email').focus(), 80);
   },
 
   _fillAccount() {
     const p = this.profile; if (!p) return;
+    // Wer sich nur mit Google anmeldet, hat hier kein Passwort
+    const providers = this.user?.app_metadata?.providers || [];
+    document.getElementById('konto-pass-btn').classList.toggle('hidden', !providers.includes('email'));
     document.getElementById('konto-acc-name').textContent   = p.nickname || '';
     document.getElementById('konto-acc-points').textContent = p.points;
     document.getElementById('konto-acc-rank').textContent   = this.rank ? 'Platz ' + this.rank : '';

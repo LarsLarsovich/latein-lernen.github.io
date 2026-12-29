@@ -2,7 +2,7 @@
 
 // ── Unregelmäßige Verben ──────────────────────────────────────
 // Jede Form wird von Hand eingetragen – es gibt keinen Algorithmus.
-// Firestore-Sammlung "unregelmaessige", ein Dokument pro Verb:
+// Sammlung "unregelmaessige", ein Dokument pro Verb:
 //   { id, inf: 'esse', de: 'sein', stamm: 'sum, fui', order, forms: { praes_p1sg: 'sum', … } }
 // Die Feldnamen in forms sind dieselben wie bei den Vokabeln (gemeinsam/vok-forms.js).
 // Steht ein Verb hier, zeigt auch die Vokabel-Detailansicht diese Formen.

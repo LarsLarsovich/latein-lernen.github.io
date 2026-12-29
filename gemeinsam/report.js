@@ -54,13 +54,11 @@ const Report = {
     const btn = document.getElementById('report-send-btn');
     btn.textContent = '…'; btn.disabled = true;
     try {
-      await COL.reports.add({
+      await Meldebox.add({
         message: msg,
         category: this._category,
         context: this._context,
-        encodedContext: Report._encodedContext || null,
-        timestamp: Date.now(),
-        read: false
+        encodedContext: Report._encodedContext || null
       });
       Report._encodedContext = null;
       document.getElementById('report-error').classList.add('hidden');

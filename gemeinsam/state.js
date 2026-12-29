@@ -3,13 +3,13 @@
 // ── Globaler Zustand einer Seite ──────────────────────────────
 // Jede Themenseite lädt nur die Sammlungen, die sie braucht (App.init).
 const state = {
-  // Daten aus Firestore
+  // Daten aus Supabase (gemeinsam/daten.js)
   vokabel: [], vokabelDrafts: [], pronomen: [], pronomenDrafts: [],
   goetter: [], unregelmaessige: [],
 
   // Admin
   adminLoggedIn: false,
-  currentAdmin: null,        // { uid, name, username, isSuperAdmin }
+  currentAdmin: null,        // { uid, name, isSuperAdmin }
 
   // Quiz
   currentQuiz: null, lastQuizId: null, lastQuizSource: null,
