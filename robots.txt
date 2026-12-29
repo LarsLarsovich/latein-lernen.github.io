@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lateinlernen.at/sitemap.xml

@@ -86,7 +86,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.8.1` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.8.2` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -227,6 +227,11 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 
 ## Icon / Web-App
 - Tempel-Icon: `favicon.svg` (immer schwarz mit orangem Tempel, kein Hell-Modus), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180 px, schwarz/orange, ohne Rundung; iOS rundet selbst), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `site.webmanifest` (Web-App „Latein", dunkel). Verlinkt im `<head>` jeder `index.html`. Beim Ändern die Cache-Nummer mit erhöhen.
+
+## Google-Suche
+- Jede `index.html` hat im `<head>` Titel, Beschreibung, `canonical` und `og:`-Angaben (Link-Vorschau); sichtbar ist davon nur der Titel im Browser-Tab. `rangliste/` und `meldungen/` stehen auf `noindex`.
+- `sitemap.xml` und `robots.txt` im Hauptordner. Neues Thema: Zeile in `sitemap.xml` ergänzen und die Angaben im `<head>` anpassen.
+- Interne Links ohne `index.html` (`App.topicUrl('vokabeln')` → `/vokabeln/`). Bestätigt ist die Domain über einen TXT-Eintrag bei Hostinger (nicht löschen).
 
 ## Google Analytics
 - Measurement ID `G-LY0LGYY3GZ`, im `<head>` jeder `index.html`

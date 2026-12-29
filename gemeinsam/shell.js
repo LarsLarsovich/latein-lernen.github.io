@@ -28,7 +28,7 @@ const App = {
 
 
   url(path) { return this.ROOT + path; },
-  topicUrl(id) { return this.url(id + '/index.html'); },
+  topicUrl(id) { return this.url(id + '/'); },
 
   // Karten der Startseite. Unter jeder Karte steht, wie viel es dort gibt (homeCounts).
   renderTopics(el) {
@@ -160,7 +160,7 @@ const App = {
     const top = document.createElement('div');
     top.innerHTML = `
 <header class="topbar">
-  <a class="logo" href="${this.url('index.html')}" title="Zur Startseite">Latein</a>
+  <a class="logo" href="${this.url('')}" title="Zur Startseite">Latein</a>
   <div class="topbar-center" id="topbar-center"></div>
   <div class="topbar-right">
     <button class="add-btn hidden" id="add-btn" onclick="App.add()" title="Neu hinzufügen">+</button>
@@ -222,7 +222,7 @@ const App = {
 <div id="print-area"></div>
 
 <footer class="site-footer">
-  <a class="footer-link" href="${this.url('impressum/index.html')}">Impressum</a>
+  <a class="footer-link" href="${this.url('impressum/')}">Impressum</a>
   <span class="footer-sep">·</span>
   <span class="footer-hint">Inhalte können fehlerhaft sein – bitte bei Fehlern melden.</span>
 </footer>`;
@@ -278,7 +278,7 @@ const App = {
       document.getElementById('page-' + target)?.classList.add('active');
       window.scrollTo(0, 0);
     } else if (this._onHome()) {
-      location.href = this.url('index.html');       // von der Themen-Übersicht zurück zur Startseite
+      location.href = this.url('');       // von der Themen-Übersicht zurück zur Startseite
     } else {
       this.goHome();
     }
