@@ -226,7 +226,7 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 - `App._initNews()` zeigt einmal pro Browser ein Fenster mit Neuerungen (`.news-overlay`); gemerkt in `localStorage` unter `App.NEWS_KEY`. Neuer Hinweis: Schlüssel ändern und Text in `_initNews` anpassen. Angemeldete sehen ihn nicht; „Jetzt anmelden" öffnet `Konto.open()`.
 
 ## Icon / Web-App
-- Tempel-Icon: `favicon.svg` (immer schwarz mit orangem Tempel, kein Hell-Modus), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180 px, schwarz/orange, ohne Rundung; iOS rundet selbst), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `site.webmanifest` (Web-App „Latein", dunkel). Verlinkt im `<head>` jeder `index.html`. Beim Ändern die Cache-Nummer mit erhöhen.
+- Tempel-Icon: `favicon.svg` (immer schwarz mit orangem Tempel, kein Hell-Modus), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180 px, schwarz/orange, ohne Rundung; iOS rundet selbst), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `site.webmanifest` (Web-App „Latein", dunkel). Verlinkt im `<head>` jeder `index.html`. Die Icon-Links haben absichtlich **keine** Cache-Nummer (`?v=`), weil Google für das Icon in den Suchergebnissen eine gleichbleibende Adresse braucht.
 
 ## Google-Suche
 - Jede `index.html` hat im `<head>` Titel, Beschreibung, `canonical` und `og:`-Angaben (Link-Vorschau); sichtbar ist davon nur der Titel im Browser-Tab. `rangliste/` und `meldungen/` stehen auf `noindex`.
