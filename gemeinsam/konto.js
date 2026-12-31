@@ -223,7 +223,7 @@ const Konto = {
     }
     if (this.user && this.user.id === user.id) { this.user = user; return; }   // gleiche Person, nur Token erneuert
     this._setAdmin(null);                    // anderes Konto: Rechte erst nach der Prüfung
-    this.user = user; this.profile = null; this.results = {}; this._resultsLoaded = false; this.ready = false; this._emitAuth();
+    this.user = user; this.profile = null; this.uncounted = false; this.results = {}; this._resultsLoaded = false; this.ready = false; this._emitAuth();
     await this._load();
   },
 
@@ -231,14 +231,16 @@ const Konto = {
     const sb = this.sb, uid = this.user.id;
     try {
       // Die Rolle hängt nicht am Rest: Admin bleibt man auch, wenn z.B. der Fortschritt nicht lädt
-      const [prof, prog, daily, role] = await Promise.all([
+      const [prof, prog, daily, role, uncounted] = await Promise.all([
         sb.from('profiles').select('nickname, points').eq('user_id', uid).maybeSingle(),
         sb.from('progress').select('results').eq('user_id', uid).maybeSingle(),
         sb.rpc('my_daily'),
-        sb.rpc('my_role')
+        sb.rpc('my_role'),
+        sb.rpc('is_uncounted')               // eigenes Konto des Betreibers: Besuche nicht zählen
       ]);
       if (this.user?.id !== uid) return;     // inzwischen abgemeldet oder anderes Konto
       this._setAdmin(role.data ? { uid, name: prof.data?.nickname || this.user.email || '', isSuperAdmin: role.data === 'super' } : null);
+      this.uncounted = uncounted.data === true;
       if (prof.error) throw prof.error;
       if (prog.error) throw prog.error;
       this._daily = daily.data || {};

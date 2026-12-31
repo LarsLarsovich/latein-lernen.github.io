@@ -59,3 +59,17 @@ language sql stable security definer set search_path to '' as $$
 $$;
 revoke execute on function public.visit_stats() from public;
 grant execute on function public.visit_stats() to anon, authenticated;
+
+-- Konten, deren Besuche nicht gezählt werden (z. B. das private Konto des Betreibers). Admins zählen ohnehin nie.
+-- Eintragen: insert into public.uncounted select id from auth.users where id = '<Benutzer-ID>';
+create table public.uncounted (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.uncounted enable row level security;
+revoke all on public.uncounted from anon, authenticated;
+create function public.is_uncounted() returns boolean
+language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from public.uncounted where user_id = auth.uid())
+$$;
+revoke execute on function public.is_uncounted() from public;
+grant execute on function public.is_uncounted() to authenticated;

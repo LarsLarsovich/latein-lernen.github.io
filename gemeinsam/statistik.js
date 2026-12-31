@@ -3,7 +3,7 @@
 // ── Anonyme Besucherzählung ───────────────────────────────────
 // Zählt Besuche, Seitenaufrufe und Quiz-Starts als Stundensummen in Supabase (supabase/statistik.sql).
 // Ohne Cookies und ohne etwas im Browser zu speichern; einzelne Personen sind nicht erkennbar.
-// Nicht gezählt werden: lokale Tests, Suchmaschinen und angemeldete Admins.
+// Nicht gezählt werden: lokale Tests, Suchmaschinen und angemeldete Admins und Konten in der Tabelle uncounted.
 const Statistik = {
   HOST: 'lateinlernen.at',
   PAGES: ['vokabeln', 'pronomina', 'deklinationen', 'konjugationen', 'steigerung', 'unregelmaessige', 'kulturkunde', 'rangliste', 'impressum', 'datenschutz'],
@@ -17,7 +17,7 @@ const Statistik = {
   },
 
   count(event, source = '-') {
-    if (!this._active() || state.adminLoggedIn) return;
+    if (!this._active() || state.adminLoggedIn || Konto.uncounted) return;
     fetch(`${Konto.SUPABASE_URL}/rest/v1/rpc/track`, {
       method: 'POST', keepalive: true,
       headers: { apikey: Konto.SUPABASE_KEY, 'Content-Type': 'application/json' },

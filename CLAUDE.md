@@ -86,7 +86,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.9.0` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.9.1` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -236,7 +236,7 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 ## Besucherzählung (gemeinsam/statistik.js)
 - Eigene, anonyme Zählung in Supabase: Tabelle `visits` (Stundensummen), Funktion `track` zum Zählen, `visit_stats` mit Gesamtsummen fürs iPhone-Widget (öffentlich lesbar) (`supabase/statistik.sql`). Keine Cookies, keine IP, nichts im Browser gespeichert. **Kein Google Analytics mehr.**
 - Ereignisse: `visit` (kommt von außen, mit Quelle), `view`, `quiz_start`, `quiz_done`. Neue Seite oder neues Ereignis: Liste in `track` **und** `Statistik.PAGES` ergänzen.
-- Nicht gezählt: alles außer `lateinlernen.at`, Suchmaschinen, angemeldete Admins.
+- Nicht gezählt: alles außer `lateinlernen.at`, Suchmaschinen, angemeldete Admins, Konten in der Tabelle `uncounted` (Betreiber; geprüft mit `is_uncounted`).
 
 ## Datenschutz (datenschutz/)
 - Datenschutzerklärung und Nutzungsregeln (`#regeln`). Kommt ein neuer Anbieter, Dienst oder gespeichertes Datum dazu, dort ergänzen und den Stand ändern.
