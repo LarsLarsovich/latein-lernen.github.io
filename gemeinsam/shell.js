@@ -119,6 +119,12 @@ const App = {
     document.getElementById('news-overlay')?.remove();
   },
 
+  // Bis Ende 2026 lief hier Google Analytics: dessen Cookies bei früheren Besuchern entfernen
+  _dropGoogleCookies() {
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga(_|$)/.test(n)).forEach(n =>
+      ['', '; domain=.' + location.hostname].forEach(d => { document.cookie = `${n}=; max-age=0; path=/${d}`; }));
+  },
+
   init(config) {
     this.config = config || {};
     this._buildFrame();
@@ -126,6 +132,8 @@ const App = {
     this._bindKeys();
     this._initOrnament();
     this._initNews();
+    window.Statistik?.init();        // anonyme Besucherzählung (gemeinsam/statistik.js)
+    this._dropGoogleCookies();
 
     const loader = document.getElementById('loading-screen');
     const hide   = () => { loader.style.display = 'none'; };
@@ -223,6 +231,8 @@ const App = {
 
 <footer class="site-footer">
   <a class="footer-link" href="${this.url('impressum/')}">Impressum</a>
+  <span class="footer-sep">·</span>
+  <a class="footer-link" href="${this.url('datenschutz/')}">Datenschutz</a>
   <span class="footer-sep">·</span>
   <span class="footer-hint">Inhalte können fehlerhaft sein – bitte bei Fehlern melden.</span>
 </footer>`;

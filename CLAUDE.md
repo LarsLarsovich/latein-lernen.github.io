@@ -86,7 +86,7 @@ App.init({
 - Direktlinks: `vokabeln/index.html?vok=<Listen-ID>:<Zeile>`, `unregelmaessige/index.html?verb=<ID>`
 
 ### Cache
-Alle lokalen CSS/JS-Dateien werden mit `?v=2.8.2` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
+Alle lokalen CSS/JS-Dateien werden mit `?v=2.9.0` geladen. Nach Änderungen die Nummer in allen `index.html` erhöhen (Suchen & Ersetzen).
 
 ---
 
@@ -233,8 +233,13 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 - `sitemap.xml` und `robots.txt` im Hauptordner. Neues Thema: Zeile in `sitemap.xml` ergänzen und die Angaben im `<head>` anpassen.
 - Interne Links ohne `index.html` (`App.topicUrl('vokabeln')` → `/vokabeln/`). Bestätigt ist die Domain über einen TXT-Eintrag bei Hostinger (nicht löschen).
 
-## Google Analytics
-- Measurement ID `G-LY0LGYY3GZ`, im `<head>` jeder `index.html`
+## Besucherzählung (gemeinsam/statistik.js)
+- Eigene, anonyme Zählung in Supabase: Tabelle `visits` (Tagessummen), Funktion `track` (`supabase/statistik.sql`). Keine Cookies, keine IP, nichts im Browser gespeichert. **Kein Google Analytics mehr.**
+- Ereignisse: `visit` (kommt von außen, mit Quelle), `view`, `quiz_start`, `quiz_done`. Neue Seite oder neues Ereignis: Liste in `track` **und** `Statistik.PAGES` ergänzen.
+- Nicht gezählt: alles außer `lateinlernen.at`, Suchmaschinen, angemeldete Admins.
+
+## Datenschutz (datenschutz/)
+- Datenschutzerklärung und Nutzungsregeln (`#regeln`). Kommt ein neuer Anbieter, Dienst oder gespeichertes Datum dazu, dort ergänzen und den Stand ändern.
 
 ## Lokal testen
 ```bash

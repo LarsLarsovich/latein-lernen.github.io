@@ -85,6 +85,7 @@ const Konto = {
         <button class="outline-btn" id="konto-register-btn" onclick="Konto.registerEmail()">Neues Konto</button>
       </div>
       <button class="konto-link" onclick="Konto.resetPassword()">Passwort vergessen?</button>
+      <p class="konto-intro konto-intro--small konto-legal">Mit einem neuen Konto stimmst du den <a href="${App.url('datenschutz/')}#regeln">Nutzungsregeln</a> zu. Was gespeichert wird, steht im <a href="${App.url('datenschutz/')}">Datenschutz</a>.</p>
     </div>
 
     <div id="konto-view-nick" class="hidden">

@@ -1690,3 +1690,13 @@ a.konto-rank-link { text-decoration: none; display: block; }
 
 /* Startseite: bleibt eine Karte allein in der letzten Reihe, füllt sie die Reihe */
 @media (min-width: 1100px) { #topic-grid > .topic-card:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+
+/* ── Datenschutz und Nutzungsregeln ── */
+.legal-wrap { max-width: 760px; }
+.legal-lead { font-size: 16px; line-height: 1.65; color: var(--text2); margin: -0.8rem 0 1.6rem; }
+.legal-second { margin-top: 3rem; scroll-margin-top: 90px; }
+.legal-wrap .impressum-value p + p, .legal-wrap .impressum-value ul + p { margin-top: 0.7rem; }
+.legal-wrap .impressum-value ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.legal-wrap .impressum-value li { margin-bottom: 0.3rem; }
+.konto-legal { margin: 0.9rem 0 0; }
+.konto-legal a { color: var(--accent); }

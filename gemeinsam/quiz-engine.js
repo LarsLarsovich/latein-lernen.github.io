@@ -320,6 +320,7 @@ const Quiz = {
   questions: [], idx: 0, score: 0, answered: false,
 
   start(quiz, phases, shuffle) {
+    window.Statistik?.count('quiz_start');
     const pruefung = document.getElementById('pruefung-pronomen')?.checked || false;
     this._initQuiz(this.build(quiz, phases, shuffle), false, pruefung);
     App.showPage('quiz', quiz.name);
@@ -551,6 +552,7 @@ const Quiz = {
   },
 
   showResult() {
+    window.Statistik?.count('quiz_done');
     const allQ      = this._allQuestions;
     const total     = allQ.length;
     const roundCounts = {};
