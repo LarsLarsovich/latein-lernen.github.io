@@ -11,7 +11,7 @@ const Statistik = {
   async init() {
     if (!this._active()) return;
     const source = this._source();
-    await this._ready();
+    if (!await this._ready()) return;             // Konto nicht geklärt: lieber nicht zählen
     this.count('view');
     if (source) this.count('visit', source);      // nur wer von außen kommt, ist ein neuer Besuch
   },
@@ -32,6 +32,7 @@ const Statistik = {
   // Warten, bis klar ist, ob ein Admin angemeldet ist (höchstens 8 Sekunden)
   async _ready() {
     for (let i = 0; i < 40 && Konto.loggedIn() && !Konto.ready; i++) await new Promise(r => setTimeout(r, 200));
+    return !Konto.loggedIn() || Konto.ready;
   },
 
   _page() {

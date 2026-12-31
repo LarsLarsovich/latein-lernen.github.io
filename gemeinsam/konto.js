@@ -240,7 +240,7 @@ const Konto = {
       ]);
       if (this.user?.id !== uid) return;     // inzwischen abgemeldet oder anderes Konto
       this._setAdmin(role.data ? { uid, name: prof.data?.nickname || this.user.email || '', isSuperAdmin: role.data === 'super' } : null);
-      this.uncounted = uncounted.data === true;
+      this.uncounted = uncounted.data !== false;      // im Zweifel (Fehler) lieber nicht zählen
       if (prof.error) throw prof.error;
       if (prog.error) throw prog.error;
       this._daily = daily.data || {};
@@ -361,7 +361,7 @@ const Konto = {
   async logout() {
     await this.flush();
     this.close();
-    await this.sb?.auth.signOut();
+    await this.sb?.auth.signOut({ scope: 'local' });   // nur dieses Gerät; ohne scope wäre man überall abgemeldet
   },
 
   // ── Passwort ändern (auch nach „Passwort vergessen?") ─────
