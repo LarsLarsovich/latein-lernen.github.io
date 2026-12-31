@@ -234,7 +234,7 @@ Tabelle `content`: ein Datensatz pro Dokument `(collection, id, data jsonb)`.
 - Interne Links ohne `index.html` (`App.topicUrl('vokabeln')` → `/vokabeln/`). Bestätigt ist die Domain über einen TXT-Eintrag bei Hostinger (nicht löschen).
 
 ## Besucherzählung (gemeinsam/statistik.js)
-- Eigene, anonyme Zählung in Supabase: Tabelle `visits` (Tagessummen), Funktion `track` (`supabase/statistik.sql`). Keine Cookies, keine IP, nichts im Browser gespeichert. **Kein Google Analytics mehr.**
+- Eigene, anonyme Zählung in Supabase: Tabelle `visits` (Stundensummen), Funktion `track` zum Zählen, `visit_stats` mit Gesamtsummen fürs iPhone-Widget (öffentlich lesbar) (`supabase/statistik.sql`). Keine Cookies, keine IP, nichts im Browser gespeichert. **Kein Google Analytics mehr.**
 - Ereignisse: `visit` (kommt von außen, mit Quelle), `view`, `quiz_start`, `quiz_done`. Neue Seite oder neues Ereignis: Liste in `track` **und** `Statistik.PAGES` ergänzen.
 - Nicht gezählt: alles außer `lateinlernen.at`, Suchmaschinen, angemeldete Admins.
 

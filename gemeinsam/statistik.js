@@ -1,7 +1,7 @@
 'use strict';
 
 // ── Anonyme Besucherzählung ───────────────────────────────────
-// Zählt Besuche, Seitenaufrufe und Quiz-Starts als Tagessummen in Supabase (supabase/statistik.sql).
+// Zählt Besuche, Seitenaufrufe und Quiz-Starts als Stundensummen in Supabase (supabase/statistik.sql).
 // Ohne Cookies und ohne etwas im Browser zu speichern; einzelne Personen sind nicht erkennbar.
 // Nicht gezählt werden: lokale Tests, Suchmaschinen und angemeldete Admins.
 const Statistik = {
